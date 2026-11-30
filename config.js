@@ -3,5 +3,5 @@
 const CONFIG = {
   SUPABASE_URL: 'https://prpvlftqzjxxyaqrwgqa.supabase.co',
   SUPABASE_ANON_KEY: 'sb_publishable_mTwrxF_3-KkfCLK3OIb8Vg_3gUW3sq_',
-  CONTACTO: ''
+  CONTACTO: '821967633unab@gmail.com'
 };

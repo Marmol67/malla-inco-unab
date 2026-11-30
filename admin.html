@@ -24,6 +24,11 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .msg{font-size:13px;min-height:18px;margin:8px 0}
 .err{color:#b03a1a}.okc{color:#0b6b4f}
 .vacio{font-size:13px;color:#888;font-style:italic}
+.est{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;margin-top:4px;border:1px solid #999;color:#555}
+.est.limpio{border-color:#1d9e75;color:#0b6b4f;background:#e7f6f0}
+.est.sospechoso,.est.tipo_invalido{border-color:#b03a1a;color:#b03a1a;background:#fbeae5}
+.est.analizando,.est.pendiente{border-color:#c28a00;color:#8a6200;background:#fff6dc}
+.est.error{border-color:#777;color:#444;background:#eee}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 </style>
 </head>
@@ -79,14 +84,45 @@ async function iniciar(){
   msg(''); cargar();
 }
 
+const ESTADOS={pendiente:'Sin analizar',analizando:'Analizando…',limpio:'✔ Limpio',sospechoso:'⚠ Sospechoso',tipo_invalido:'✖ Tipo inválido',error:'Error al analizar'};
+function badge(m){return `<span class="est ${esc(m.escaneo)}" id="st-${esc(m.id)}">${esc(ESTADOS[m.escaneo]||m.escaneo)}</span> <span class="m" id="sd-${esc(m.id)}">${esc(m.escaneo_detalle||'')}</span>`;}
+function pintarBotones(m){
+  const ok=m.escaneo==='limpio', malo=(m.escaneo==='sospechoso'||m.escaneo==='tipo_invalido');
+  const q=a=>document.querySelector(`button[data-a="${a}"][data-id="${m.id}"]`);
+  if(q('aprobar')) q('aprobar').disabled=!ok;
+  if(q('ver')) q('ver').disabled=malo;
+}
+async function escanear(id){
+  const m=window._pend[id]; if(!m) return;
+  m.escaneo='analizando'; m.escaneo_detalle='';
+  const st=$('st-'+id); if(st){st.className='est analizando'; st.textContent=ESTADOS.analizando;}
+  const r=await sb.functions.invoke('escanear',{body:{id}});
+  let res=r.data;
+  if(r.error||!res||!res.escaneo){ res={escaneo:'error',detalle:'No se pudo ejecutar el análisis (¿está desplegada la función "escanear"?).'}; }
+  m.escaneo=res.escaneo; m.escaneo_detalle=res.detalle||'';
+  const st2=$('st-'+id); if(st2){st2.className='est '+m.escaneo; st2.textContent=ESTADOS[m.escaneo]||m.escaneo;}
+  const sd=$('sd-'+id); if(sd) sd.textContent=m.escaneo_detalle;
+  pintarBotones(m);
+}
+let escaneando=false;
+async function escanearPendientes(){
+  if(escaneando) return; escaneando=true;
+  try{
+    for(const m of Object.values(window._pend||{})){
+      if(['pendiente','analizando','error'].includes(m.escaneo)) await escanear(m.id);
+    }
+  }finally{escaneando=false;}
+}
 async function cargar(){
   const p=await sb.from('materiales').select('*').eq('estado','pendiente').order('creado',{ascending:true});
   if(p.error){ msg('Error al cargar pendientes.','err'); return; }
   $('n-pend').textContent='('+p.data.length+')';
   $('pend').innerHTML=p.data.length?p.data.map(m=>`<div class="card"><div class="main"><div class="t">${esc(m.titulo)}</div>
-    <div class="m">${esc(TIPOS[m.tipo]||m.tipo)} · ${esc(RAMOS[m.ramo_cod]||m.ramo_cod)} · ${esc(m.anio||'')}${m.semestre?'-'+esc(m.semestre):''} · ${esc(m.autor||'Anónimo')} · ${esc(tam(m.tamano||0))} · ${esc(m.archivo_nombre)}</div></div>
-    <div class="acc"><button data-a="ver" data-id="${esc(m.id)}">Ver archivo</button><button class="ok" data-a="aprobar" data-id="${esc(m.id)}">Aprobar</button><button class="no" data-a="rechazar" data-id="${esc(m.id)}">Rechazar</button></div></div>`).join(''):'<p class="vacio">No hay material pendiente.</p>';
+    <div class="m">${esc(TIPOS[m.tipo]||m.tipo)} · ${esc(RAMOS[m.ramo_cod]||m.ramo_cod)} · ${esc(m.anio||'')}${m.semestre?'-'+esc(m.semestre):''} · ${esc(m.autor||'Anónimo')} · ${esc(tam(m.tamano||0))} · ${esc(m.archivo_nombre)}</div><div>${badge(m)}</div></div>
+    <div class="acc"><button data-a="ver" data-id="${esc(m.id)}">Ver archivo</button><button data-a="escanear" data-id="${esc(m.id)}">Escanear de nuevo</button><button class="ok" data-a="aprobar" data-id="${esc(m.id)}" disabled>Aprobar</button><button class="no" data-a="rechazar" data-id="${esc(m.id)}">Rechazar</button></div></div>`).join(''):'<p class="vacio">No hay material pendiente.</p>';
   window._pend=Object.fromEntries(p.data.map(m=>[m.id,m]));
+  p.data.forEach(pintarBotones);
+  escanearPendientes();
 
   const r=await sb.from('reportes').select('id,motivo,creado,material_id,materiales(id,titulo,ramo_cod,archivo_path,autor)').order('creado',{ascending:false});
   if(r.error){ $('reps').innerHTML='<p class="vacio">Error al cargar reportes.</p>'; return; }
@@ -107,8 +143,10 @@ document.addEventListener('click',async e=>{
       const s=await sb.storage.from('pendientes').createSignedUrl(m.archivo_path,300);
       if(s.error) throw s.error; window.open(s.data.signedUrl,'_blank','noopener'); b.disabled=false; return;
     }
+    if(a==='escanear'){ await escanear(id); b.disabled=false; return; }
     if(a==='aprobar'){
       const m=window._pend[id];
+      if(m.escaneo!=='limpio'){ msg('Solo se puede aprobar material que salió limpio del análisis.','err'); b.disabled=false; return; }
       const d=await sb.storage.from('pendientes').download(m.archivo_path); if(d.error) throw d.error;
       const up=await sb.storage.from('publicos').upload(m.archivo_path,d.data,{contentType:m.mime,upsert:true}); if(up.error) throw up.error;
       const u=await sb.from('materiales').update({estado:'aprobado'}).eq('id',id); if(u.error) throw u.error;

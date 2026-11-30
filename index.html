@@ -286,8 +286,8 @@ footer{margin-top:18px;padding-top:10px;border-top:1px solid #ddd;font-size:11px
         <label>Semestre <select id="u-sem"><option value="">—</option><option value="1">1°</option><option value="2">2°</option></select></label>
       </div>
       <label>Tu nombre o apodo (opcional) <input type="text" id="u-autor" maxlength="40" placeholder="Anónimo"></label>
-      <label>Archivo <input type="file" id="u-file" accept=".pdf,.png,.jpg,.jpeg,.webp,.docx,.pptx,.xlsx"></label>
-      <p class="mini">PDF, imágenes, Word, PowerPoint o Excel · máximo 10 MB.</p>
+      <label>Archivo <input type="file" id="u-file" accept=".pdf,.png,.jpg,.jpeg,.webp"></label>
+      <p class="mini">Solo PDF o imágenes (PNG, JPG, WebP) · máximo 10 MB. Si tienes Word, PowerPoint o Excel, expórtalo a PDF. Todo archivo se analiza con antivirus antes de publicarse.</p>
       <input type="text" id="u-web" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <label class="chk-l"><input type="checkbox" id="u-ok"> Confirmo que el material es mío o tengo permiso para compartirlo, y que no contiene datos personales de otras personas (nombres, RUT, notas de terceros).</label>
       <div class="msg" id="u-msg"></div>
@@ -631,10 +631,16 @@ function limpiar(){
 const TIPOS={apuntes:'Apuntes',prueba:'Prueba / control',guia:'Guía de ejercicios',resumen:'Resumen',otro:'Otro'};
 const MOTIVOS=['Contiene datos personales','Material con derechos de autor','Contenido inapropiado','Archivo dañado o equivocado','Otro'];
 const MAX_BYTES=10*1024*1024;
-const MIME_EXT={pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',
-  docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-  xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'};
+const MIME_EXT={pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp'};
+async function tipoRealArchivo(file){
+  const b=new Uint8Array(await file.slice(0,1100).arrayBuffer());
+  const a=(i,j)=>String.fromCharCode(...b.slice(i,j));
+  if(b.length>8&&b[0]===0x89&&a(1,4)==='PNG') return 'image/png';
+  if(b.length>3&&b[0]===0xff&&b[1]===0xd8&&b[2]===0xff) return 'image/jpeg';
+  if(b.length>12&&a(0,4)==='RIFF'&&a(8,12)==='WEBP') return 'image/webp';
+  if(a(0,1024).includes('%PDF-')) return 'application/pdf';
+  return null;
+}
 const $=id=>document.getElementById(id);
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function fmtTam(b){return b>=1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';}
@@ -804,8 +810,9 @@ async function enviarMaterial(){
   if(!anio) return set('Elige el año.','err');
   if(!file) return set('Selecciona un archivo.','err');
   const ext=(file.name.split('.').pop()||'').toLowerCase();
-  if(!MIME_EXT[ext]) return set('Formato no permitido. Usa PDF, imagen, Word, PowerPoint o Excel.','err');
+  if(!MIME_EXT[ext]) return set('Formato no permitido. Solo PDF o imágenes (PNG, JPG, WebP).','err');
   if(file.size<=0) return set('El archivo está vacío.','err');
+  if((await tipoRealArchivo(file))!==MIME_EXT[ext]) return set('El contenido del archivo no coincide con su extensión.','err');
   if(file.size>MAX_BYTES) return set('El archivo pesa más de 10 MB.','err');
   if(!$('u-ok').checked) return set('Debes confirmar la declaración.','err');
   try{

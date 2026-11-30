@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Administración — Material de estudio</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Helvetica Neue',Arial,sans-serif;background:#fff;color:#111;padding:18px 16px 40px;max-width:980px;margin:0 auto}
+h1{font-size:24px;color:#0a1d33;margin-bottom:4px}
+h2{font-size:16px;color:#0a1d33;margin:22px 0 8px;border-bottom:2px solid #0a1d33;padding-bottom:4px}
+.sub{font-size:12px;color:#666;margin-bottom:14px}
+input{font-size:14px;padding:7px 9px;border:1px solid #bbb;width:100%;max-width:320px}
+button,.btn{font-size:13px;padding:6px 12px;border:1px solid #0a1d33;background:#fff;color:#0a1d33;cursor:pointer;text-decoration:none;display:inline-block}
+button.ok{background:#1d9e75;border-color:#1d9e75;color:#fff}
+button.no{background:#b03a1a;border-color:#b03a1a;color:#fff}
+button:disabled{opacity:.5;cursor:not-allowed}
+.card{border:1px solid #ddd;border-left:6px solid #999;padding:10px 12px;margin-bottom:8px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+.main{flex:1 1 300px;min-width:0}
+.t{font-weight:700;color:#0a1d33;overflow-wrap:anywhere}
+.m{font-size:12px;color:#666;margin-top:2px;overflow-wrap:anywhere}
+.acc{display:flex;gap:6px;flex-wrap:wrap}
+.msg{font-size:13px;min-height:18px;margin:8px 0}
+.err{color:#b03a1a}.okc{color:#0b6b4f}
+.vacio{font-size:13px;color:#888;font-style:italic}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<h1>Administración</h1>
+<p class="sub">Revisión del material enviado por estudiantes. Esta página no está enlazada desde el sitio.</p>
+<div class="msg" id="msg"></div>
+
+<div id="login">
+  <p class="sub">Inicia sesión con la cuenta administradora que creaste en Supabase.</p>
+  <p><input type="email" id="email" placeholder="correo" autocomplete="username"></p><br>
+  <p><input type="password" id="pass" placeholder="contraseña" autocomplete="current-password"></p><br>
+  <button class="ok" onclick="entrar()">Entrar</button>
+</div>
+
+<div id="panel" style="display:none">
+  <div class="top"><span class="sub" id="quien"></span><span><button onclick="cargar()">Actualizar</button> <button onclick="salir()">Salir</button></span></div>
+  <h2>Pendientes de revisión <span id="n-pend"></span></h2>
+  <div id="pend"></div>
+  <h2>Reportes sobre material publicado <span id="n-rep"></span></h2>
+  <div id="reps"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+const RAMOS={"ICOM101": "Fundamentos de economía", "ICOM102": "Juego de negocios", "ICOM103": "Gestión de organizaciones", "FMMP010": "Matemáticas I", "CEGHC11": "Habilidades comunicativas", "ICOM201": "Microeconomía I", "ICOM202": "Aplicaciones informáticas para los negocios", "ICOM203": "Contabilidad", "FMMP110": "Matemáticas II", "ING125": "Inglés I", "ICOM301": "Macroeconomía I", "ICOM302": "Taller de emprendimiento y creatividad I", "ICOM303": "Contabilidad gerencial", "FMMP210": "Matemáticas III", "ING135": "Inglés II", "ICOM401": "Macroeconomía II", "ICOM402": "Dirección financiera", "FMSP310": "Estadística I", "ING225": "Inglés III", "ICOM403": "Práctica I (Integrador I)", "ICOM501": "Microeconomía II", "ICOM502": "Taller de emprendimiento y creatividad II", "ICOM504": "Dirección de marketing", "FMSP410": "Estadística II", "ING245": "Business English", "ICOM601": "Econometría", "ICOM603": "Gestión de operaciones", "ICOM604": "Dirección de empresas", "ICOM602": "Derecho y empresa", "ICOM605": "Gestión de personas", "ICOM701": "Transformación digital", "ICOM703": "Marketing para la toma de decisiones", "ICOM704": "Finanzas corporativas", "CEGPC13": "Pensamiento crítico", "ICOM702": "Taller de negocios (Integrador II)", "ICOM801": "Ciencia de datos", "ICOM802": "Taller de emprendimiento y creatividad III", "ICOM803": "Dirección estratégica", "ICOM804": "Negocios sostenibles", "ICOM805": "Práctica II", "ICOM901": "Curso de especialización I", "ICOM902": "Curso de especialización II", "ICOM903": "Curso de especialización III", "ICOM904": "Control de gestión", "ICOM905": "Inteligencia de negocios", "ICOM1001": "Curso de especialización IV", "ICOM1002": "Curso de especialización V", "ICOM1003": "Curso de especialización VI", "ICOM1004": "Curso de especialización VII", "ICOM1005": "Taller de titulación (Integrador III)"};
+const TIPOS={apuntes:'Apuntes',prueba:'Prueba / control',guia:'Guía de ejercicios',resumen:'Resumen',otro:'Otro'};
+const $=id=>document.getElementById(id);
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tam=b=>b>=1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
+function msg(t,c){$('msg').textContent=t||'';$('msg').className='msg '+(c||'');}
+
+let sb=null;
+try{ if(CONFIG.SUPABASE_URL&&CONFIG.SUPABASE_ANON_KEY) sb=window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY); }catch(e){}
+if(!sb){ msg('Falta completar config.js (URL y clave anon de Supabase).','err'); $('login').style.display='none'; }
+
+async function entrar(){
+  msg('Entrando…');
+  const r=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pass').value});
+  if(r.error){ msg('No se pudo iniciar sesión: correo o contraseña incorrectos.','err'); return; }
+  await iniciar();
+}
+async function salir(){ await sb.auth.signOut(); location.reload(); }
+
+async function iniciar(){
+  const u=await sb.auth.getUser();
+  if(!u.data||!u.data.user){ $('login').style.display=''; $('panel').style.display='none'; return; }
+  const ad=await sb.rpc('es_admin');
+  if(ad.error||ad.data!==true){ msg('Esta cuenta no es administradora. Revisa el correo que pusiste en supabase_setup.sql.','err'); await sb.auth.signOut(); return; }
+  $('login').style.display='none'; $('panel').style.display='';
+  $('quien').textContent='Sesión: '+u.data.user.email;
+  msg(''); cargar();
+}
+
+async function cargar(){
+  const p=await sb.from('materiales').select('*').eq('estado','pendiente').order('creado',{ascending:true});
+  if(p.error){ msg('Error al cargar pendientes.','err'); return; }
+  $('n-pend').textContent='('+p.data.length+')';
+  $('pend').innerHTML=p.data.length?p.data.map(m=>`<div class="card"><div class="main"><div class="t">${esc(m.titulo)}</div>
+    <div class="m">${esc(TIPOS[m.tipo]||m.tipo)} · ${esc(RAMOS[m.ramo_cod]||m.ramo_cod)} · ${esc(m.anio||'')}${m.semestre?'-'+esc(m.semestre):''} · ${esc(m.autor||'Anónimo')} · ${esc(tam(m.tamano||0))} · ${esc(m.archivo_nombre)}</div></div>
+    <div class="acc"><button data-a="ver" data-id="${esc(m.id)}">Ver archivo</button><button class="ok" data-a="aprobar" data-id="${esc(m.id)}">Aprobar</button><button class="no" data-a="rechazar" data-id="${esc(m.id)}">Rechazar</button></div></div>`).join(''):'<p class="vacio">No hay material pendiente.</p>';
+  window._pend=Object.fromEntries(p.data.map(m=>[m.id,m]));
+
+  const r=await sb.from('reportes').select('id,motivo,creado,material_id,materiales(id,titulo,ramo_cod,archivo_path,autor)').order('creado',{ascending:false});
+  if(r.error){ $('reps').innerHTML='<p class="vacio">Error al cargar reportes.</p>'; return; }
+  $('n-rep').textContent='('+r.data.length+')';
+  $('reps').innerHTML=r.data.length?r.data.map(x=>{const m=x.materiales||{};return `<div class="card"><div class="main"><div class="t">${esc(m.titulo||'(material eliminado)')}</div>
+    <div class="m">Motivo: ${esc(x.motivo)} · ${esc(RAMOS[m.ramo_cod]||m.ramo_cod||'')} · ${esc(new Date(x.creado).toLocaleDateString('es-CL'))}</div></div>
+    <div class="acc">${m.archivo_path?`<a class="btn" target="_blank" rel="noopener noreferrer" href="${esc(sb.storage.from('publicos').getPublicUrl(m.archivo_path).data.publicUrl)}">Ver archivo</a>`:''}
+    <button data-a="descartar" data-id="${esc(x.id)}">Descartar reporte</button>
+    <button class="no" data-a="retirar" data-id="${esc(m.id||'')}" data-path="${esc(m.archivo_path||'')}">Retirar material</button></div></div>`}).join(''):'<p class="vacio">No hay reportes.</p>';
+}
+
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-a]'); if(!b||!sb) return;
+  const a=b.dataset.a,id=b.dataset.id; b.disabled=true;
+  try{
+    if(a==='ver'){
+      const m=window._pend[id];
+      const s=await sb.storage.from('pendientes').createSignedUrl(m.archivo_path,300);
+      if(s.error) throw s.error; window.open(s.data.signedUrl,'_blank','noopener'); b.disabled=false; return;
+    }
+    if(a==='aprobar'){
+      const m=window._pend[id];
+      const d=await sb.storage.from('pendientes').download(m.archivo_path); if(d.error) throw d.error;
+      const up=await sb.storage.from('publicos').upload(m.archivo_path,d.data,{contentType:m.mime,upsert:true}); if(up.error) throw up.error;
+      const u=await sb.from('materiales').update({estado:'aprobado'}).eq('id',id); if(u.error) throw u.error;
+      await sb.storage.from('pendientes').remove([m.archivo_path]);
+      msg('Aprobado y publicado.','okc');
+    }
+    if(a==='rechazar'){
+      if(!window.confirm('¿Rechazar y borrar este envío?')){b.disabled=false;return;}
+      const m=window._pend[id];
+      await sb.storage.from('pendientes').remove([m.archivo_path]);
+      const d=await sb.from('materiales').delete().eq('id',id); if(d.error) throw d.error;
+      msg('Envío rechazado y borrado.','okc');
+    }
+    if(a==='descartar'){
+      const d=await sb.from('reportes').delete().eq('id',id); if(d.error) throw d.error;
+      msg('Reporte descartado.','okc');
+    }
+    if(a==='retirar'){
+      if(!window.confirm('¿Retirar este material de la página?')){b.disabled=false;return;}
+      if(b.dataset.path) await sb.storage.from('publicos').remove([b.dataset.path]);
+      const d=await sb.from('materiales').delete().eq('id',id); if(d.error) throw d.error;
+      msg('Material retirado.','okc');
+    }
+    cargar();
+  }catch(err){ msg('No se pudo completar la acción: '+(err.message||'error'),'err'); b.disabled=false; }
+});
+
+if(sb) iniciar();
+</script>
+</body>
+</html>

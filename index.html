@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ingeniería Comercial — Malla interactiva UNAB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0a1d33;
+  --pink:#ef72a8;--olive:#bfcb7c;--gray:#9c9da0;--yellow:#faef5a;--purple:#8782bf;--blue:#b7cae8;
+  --cyan:#1ea7e1;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Helvetica Neue',Arial,'Segoe UI',sans-serif;background:#fff;color:#111;padding:18px 16px 24px;max-width:1500px;margin:0 auto}
+
+/* ---------- Encabezado ---------- */
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-family:Oswald,'Arial Narrow',Impact,sans-serif;font-weight:700;font-size:clamp(30px,6vw,46px);line-height:1.05;color:var(--navy);letter-spacing:.2px}
+.uni{font-size:10px;letter-spacing:3px;color:#777;padding-bottom:6px}
+.rule{height:3px;background:#1a1a1a;margin:8px 0 10px}
+.pills{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.pill{font-size:11px;font-weight:600;padding:2px 9px;border-radius:20px}
+.pill-ver{background:#fdf0d5;color:#7a4b06;border:1px solid #e3b56a}
+.pill-malla{background:#e4eefa;color:#0c3b6e;border:1px solid #8db3de}
+.fac{font-size:12px;color:#555}
+
+/* ---------- Progreso ---------- */
+.stats{border:1px solid #ddd;padding:10px 14px;margin-bottom:12px}
+.stats-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.stats-main{font-size:13px;font-weight:700;color:var(--navy)}
+.stats-sub{font-size:12px;color:#555;line-height:1.5}
+.bar-prog{height:8px;background:#e6e6e6;margin-bottom:7px}
+#bar-fill{height:100%;width:0;background:#1d9e75;transition:width .25s}
+
+/* ---------- Controles ---------- */
+.topbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.topbar input{font-size:13px;padding:6px 10px;border:1px solid #bbb;width:170px;outline:none;background:#fff}
+.topbar input:focus{border-color:var(--navy)}
+.topbar button{font-size:12px;padding:6px 12px;border:1px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
+.topbar button:hover{background:#eef2f7}
+.topbar button.on{background:var(--navy);color:#fff}
+.topbar button.danger{background:#b03a1a;border-color:#b03a1a;color:#fff}
+.reset-confirm{display:none;align-items:center;gap:6px;font-size:12px;color:#333}
+#reset-msg{font-size:12px;color:#555}
+.hint{font-size:11px;color:#777;margin-bottom:12px;line-height:1.7}
+#nota-storage{color:#b03a1a;display:none}
+
+/* ---------- Malla ---------- */
+.scroll{overflow-x:auto;padding-bottom:10px}
+.malla{display:flex;gap:6px;align-items:stretch;width:max-content}
+.sem{flex:0 0 136px;display:flex;flex-direction:column;border:1px solid #ececec}
+.sem-head{background:var(--navy);color:#fff;font-size:10px;font-weight:700;letter-spacing:.4px;text-align:center;padding:5px 0}
+.sem-acts{display:flex;gap:3px;padding:3px 3px 0}
+.sem-acts button{flex:1;font-size:9.5px;padding:2px 0;border:1px solid #d5d5d5;background:#fafafa;color:#555;cursor:pointer;white-space:nowrap}
+.sem-acts button:hover{background:#eef2f7;color:var(--navy)}
+.sem-acts button.ap-on{background:#e3f4ea;border-color:#1d9e75;color:#0b5c44}
+.sem-acts button.cur-on{background:#fff1d0;border-color:#e3a02a;color:#7a4b06}
+.sem-body{display:flex;flex-direction:column;flex:1}
+.sep-dash{width:0;border-left:2px dashed var(--cyan);margin:0 1px}
+.sep-bar{width:16px;background:#9a9b9e;color:#fff;display:flex;align-items:center;justify-content:center;transition:background .2s}
+.sep-bar span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:8px;font-weight:600;letter-spacing:.5px;white-space:nowrap;text-align:center}
+.sep-bar.logrado{background:#1d9e75}
+
+.cell{position:relative;height:70px;padding:0 3px;display:flex;flex-direction:column;cursor:pointer;background:#fff;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.cell.empty{cursor:default}
+.cell .txt{padding:5px 21px 3px 3px;font-size:11.5px;line-height:1.22;color:#111}
+.cell .bar{margin-top:auto;height:8px;margin-bottom:0}
+.b-eco{background:var(--pink)}.b-adm{background:var(--olive)}.b-emp{background:var(--gray)}
+.b-gen{background:var(--yellow)}.b-int{background:var(--purple)}.b-esp{background:var(--blue)}
+
+.chk,.cur{position:absolute;right:4px;width:16px;height:16px;border-radius:50%;border:1.5px solid rgba(0,0,0,.3);background:#fff;color:transparent;font-size:9px;line-height:1;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.chk{top:5px}.cur{top:25px;font-size:7px}
+.chk:hover{border-color:#1d9e75}.cur:hover{border-color:#e3a02a}
+
+.cell:not(.empty):hover{background:#f6f8fb}
+.cell.aprobado{background:#e6f4ec}
+.cell.aprobado .chk{background:#1d9e75;border-color:#1d9e75;color:#fff}
+.cell.cursando{background:#fff3d6}
+.cell.cursando .cur{background:#e3a02a;border-color:#e3a02a;color:#fff}
+.cell.cursando::after{content:"CURSANDO";position:absolute;left:6px;bottom:11px;font-size:8px;font-weight:700;letter-spacing:.5px;color:#7a4b06}
+.cell.bloqueado .txt{opacity:.45}
+.cell.bloqueado .bar{opacity:.55}
+.cell.hi{outline:2px solid #2f7fd6;outline-offset:-2px}
+.cell.prereq-hi{outline:2px solid #1d9e75;outline-offset:-2px}
+.cell.postreq-hi{outline:2px solid #e2661f;outline-offset:-2px}
+.cell.dim{opacity:.2}
+.solo-disp .cell:not(.disponible):not(.empty){opacity:.2}
+
+/* ---------- Detalle ---------- */
+.panel{position:fixed;left:0;right:0;bottom:0;margin:0 auto;width:min(920px,100%);max-height:46vh;z-index:50;background:#fff;border:1px solid #ccc;border-top:5px solid var(--navy);box-shadow:0 -4px 18px rgba(0,0,0,.2);display:none;flex-direction:column}
+.panel.show{display:flex}
+.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:10px 16px 4px}
+.panel-body{overflow:auto;padding:0 16px 14px;min-height:0}
+.panel h3{font-size:16px;font-weight:700;color:var(--navy)}
+.panel p{font-size:12.5px;color:#444;line-height:1.6;margin-bottom:6px}
+.panel-meta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.badge{font-size:11px;padding:2px 9px;font-weight:600;background:#eee;color:#333}
+.estado{font-size:12.5px;font-weight:700;margin:6px 0 8px}
+.estado.aprobado{color:#0b6b4f}.estado.cursando{color:#7a4b06}.estado.disponible{color:#185fa5}.estado.bloqueado{color:#a5381a}
+.panel-btns{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.pbtn{font-size:13px;padding:6px 14px;border:1px solid;cursor:pointer}
+.pbtn-ap{border-color:#1d9e75;background:#1d9e75;color:#fff}
+.pbtn-ap.quitar{background:#fff;color:#0b6b4f}
+.pbtn-cur{border-color:#e3a02a;background:#e3a02a;color:#fff}
+.pbtn-cur.quitar{background:#fff;color:#7a4b06}
+.prereq-section{margin-top:10px}
+.prereq-section h4{font-size:11px;font-weight:700;color:#777;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
+.prereq-list{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:11.5px;padding:3px 8px 2px;background:#fff;border:1px solid #ccc;border-bottom:6px solid #999;cursor:pointer}
+.chip:hover{background:#f3f6fa}
+.chip.pre{outline:2px solid #1d9e75;outline-offset:1px}
+.chip.post{outline:2px solid #e2661f;outline-offset:1px}
+.close-btn{font-size:14px;line-height:1;cursor:pointer;color:#555;border:1px solid #bbb;background:#fff;padding:6px 10px;flex:0 0 auto}
+.close-btn:hover{background:#eef2f7}
+.none-txt{font-size:12px;color:#999;font-style:italic}
+
+/* ---------- Leyenda ---------- */
+.leyenda{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0 10px}
+.lbox{width:172px;min-height:50px;padding:6px 8px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:10.5px;line-height:1.3;color:#222}
+.notas{display:flex;gap:28px;flex-wrap:wrap;font-size:12px;color:#333;line-height:1.55}
+.notas .izq{flex:1 1 420px}
+.notas .der{flex:0 1 430px}
+.notas ul{list-style:none;margin-top:3px}
+.notas li::before{content:"";display:inline-block;width:4px;height:11px;background:var(--blue);margin-right:6px;vertical-align:-1px}
+.estados{font-size:11px;color:#666;margin-top:12px}
+footer{margin-top:18px;padding-top:10px;border-top:1px solid #ddd;font-size:11px;color:#777;line-height:1.7}
+
+/* ---------- Pestañas ---------- */
+.tabs{display:flex;border-bottom:2px solid var(--navy);margin-bottom:14px}
+.tab{font-size:14px;font-weight:700;padding:8px 18px;border:none;background:#fff;color:var(--navy);cursor:pointer}
+.tab.on{background:var(--navy);color:#fff}
+
+/* ---------- Material de estudio ---------- */
+.matn{position:absolute;right:5px;bottom:11px;font-size:9px;font-weight:700;color:#333;background:rgba(255,255,255,.85);padding:0 3px}
+.pbtn-mat{border-color:var(--navy);background:#fff;color:var(--navy)}
+.aviso{border:1px solid #e3b56a;background:#fff7e6;color:#6b4306;padding:10px 12px;font-size:12.5px;line-height:1.6;margin-bottom:12px}
+.mat-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.mat-bar select,.mat-bar input{font-size:13px;padding:6px 8px;border:1px solid #bbb;background:#fff;max-width:100%}
+.mat-bar input{flex:1 1 180px;min-width:140px}
+.btn-subir{font-size:13px;font-weight:700;padding:7px 14px;border:1px solid #1d9e75;background:#1d9e75;color:#fff;cursor:pointer}
+.btn-subir:disabled{opacity:.5;cursor:not-allowed}
+.mat-lista{display:flex;flex-direction:column;gap:8px}
+.mat-item{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border:1px solid #ddd;border-left:6px solid #999;padding:9px 12px}
+.mat-main{flex:1 1 260px;min-width:0}
+.mat-titulo{font-size:14px;font-weight:700;color:var(--navy);overflow-wrap:anywhere}
+.mat-meta{font-size:11.5px;color:#666;margin-top:2px;overflow-wrap:anywhere}
+.mat-tipo{background:#eef2f7;color:var(--navy);font-weight:700;padding:1px 7px;margin-right:4px}
+.mat-acc{display:flex;gap:6px;align-items:center}
+.btn-desc{font-size:12px;padding:5px 10px;border:1px solid var(--navy);background:var(--navy);color:#fff;text-decoration:none}
+.btn-rep{font-size:12px;padding:5px 10px;border:1px solid #bbb;background:#fff;color:#555;cursor:pointer}
+.mat-rep{flex:1 1 100%;display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px;background:#fafafa;padding:6px 8px}
+.mat-rep select{font-size:12px;padding:4px}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;display:none;align-items:center;justify-content:center;padding:12px}
+.modal-bg.show{display:flex}
+.modal{background:#fff;width:min(520px,100%);max-height:92vh;display:flex;flex-direction:column;border-top:5px solid var(--navy)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:10px 16px}
+.modal-head h3{font-size:16px;color:var(--navy)}
+.modal-body{overflow:auto;padding:0 16px 16px;display:flex;flex-direction:column;gap:9px}
+.modal-body label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:#333}
+.modal-body input[type=text],.modal-body select{font-size:13px;padding:6px 8px;border:1px solid #bbb;font-weight:400;background:#fff}
+.modal-body .fila{display:flex;gap:8px}
+.modal-body .fila label{flex:1}
+.modal-body .chk-l{flex-direction:row;align-items:flex-start;gap:6px;font-weight:400;line-height:1.45}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.mini{font-size:11px;color:#777}
+.msg{font-size:12.5px;min-height:18px}
+.msg.err{color:#b03a1a}.msg.ok{color:#0b6b4f}
+.reglas{font-size:11.5px;color:#666;line-height:1.7;margin-top:16px;border-top:1px solid #ddd;padding-top:10px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>Ingeniería Comercial</h1>
+  <span class="uni">UNIVERSIDAD ANDRÉS BELLO</span>
+</header>
+<div class="rule"></div>
+<div class="pills">
+  <span class="fac">Facultad de Economía y Negocios</span>
+  <span class="pill pill-malla">Malla nueva · 2024 – actualidad</span>
+  <span class="pill pill-ver">v0.4.0 alpha</span>
+</div>
+
+<nav class="tabs">
+  <button class="tab on" id="tab-malla" onclick="verTab('malla')">Malla</button>
+  <button class="tab" id="tab-mat" onclick="verTab('material')">Material de estudio</button>
+</nav>
+
+<section id="vista-malla">
+<div class="stats">
+  <div class="stats-top">
+    <span class="stats-main" id="stat-main"></span>
+    <span class="stats-sub" id="stat-disp"></span>
+  </div>
+  <div class="bar-prog"><div id="bar-fill"></div></div>
+  <div class="stats-sub" id="stat-sub"></div>
+</div>
+
+<div class="topbar">
+  <input type="text" id="buscar" placeholder="Buscar ramo o código..." oninput="filtrar(this.value)">
+  <button onclick="limpiar()">Limpiar</button>
+  <button id="btn-disp" onclick="toggleDisp()">Solo disponibles</button>
+  <button id="btn-reset" onclick="reiniciar()">Reiniciar progreso</button>
+  <span class="reset-confirm" id="reset-confirm">¿Borrar todo tu progreso?
+    <button class="danger" onclick="confirmarReset()">Sí, borrar</button>
+    <button onclick="cancelarReset()">Cancelar</button>
+  </span>
+  <span id="reset-msg"></span>
+</div>
+<p class="hint">
+  En cada ramo: círculo superior ✓ = <b style="color:#0b6b4f">aprobado</b>, círculo inferior ▶ = <b style="color:#7a4b06">cursando</b>. Sobre cada semestre puedes marcarlo completo. Los ramos <b>opacos</b> aún tienen prerrequisitos pendientes. Toca un ramo para ver su detalle: <span style="color:#1d9e75">■ verde</span> = prerrequisitos · <span style="color:#e2661f">■ naranjo</span> = ramos que lo requieren.
+  <span id="nota-storage"><br>No se pudo guardar el progreso en este navegador: se perderá al cerrar la página.</span>
+</p>
+
+<div class="scroll"><div class="malla" id="malla"></div></div>
+
+<div class="panel" id="panel">
+  <div class="panel-head">
+    <h3 id="p-nom"></h3>
+    <button class="close-btn" onclick="cerrarPanel()" aria-label="Cerrar">&#x2715; Cerrar</button>
+  </div>
+  <div class="panel-body">
+    <div class="panel-meta" id="p-meta"></div>
+    <p id="p-desc"></p>
+    <div class="estado" id="p-estado"></div>
+    <div class="panel-btns">
+      <button class="pbtn pbtn-ap" id="p-btn-ap" onclick="toggleSel()"></button>
+      <button class="pbtn pbtn-cur" id="p-btn-cur" onclick="toggleCurSel()"></button>
+    </div>
+    <div id="p-prereqs" class="prereq-section"></div>
+    <div id="p-postreqs" class="prereq-section"></div>
+    <div class="prereq-section"><button class="pbtn pbtn-mat" id="p-btn-mat" onclick="verMaterialSel()"></button></div>
+  </div>
+</div>
+
+<div class="leyenda">
+  <div class="lbox" style="background:var(--pink)">Ámbito<br>Análisis Económico</div>
+  <div class="lbox" style="background:var(--olive)">Ámbito<br>Administración</div>
+  <div class="lbox" style="background:var(--gray)">Ámbito Emprendimiento, Innovación, Tecnología y Sostenibilidad en la Gestión de Negocios</div>
+  <div class="lbox" style="background:var(--yellow)">Ámbito<br>Formación General e Inglés</div>
+  <div class="lbox" style="background:var(--purple)">Asignaturas<br>Integradoras</div>
+  <div class="lbox" style="background:var(--blue)">Cursos de<br>Especialización</div>
+</div>
+<div class="notas">
+  <div class="izq">Al finalizar el semestre X podrás optar por un Magíster en cualquiera de los tres ámbitos de especialización. Los cursos de especialización te permitirán adelantar asignaturas del Magíster.</div>
+  <div class="der">Los cursos de Especialización articulan con Magíster en cualquiera de los 3 ámbitos:
+    <ul><li>Análisis Económico</li><li>Administración</li><li>Emprendimiento, Innovación y Sostenibilidad</li></ul>
+  </div>
+</div>
+<p class="estados">Estados de tus ramos: <b style="color:#0b6b4f">verde</b> = aprobado · <b style="color:#7a4b06">amarillo</b> = cursando · normal = disponible para tomar · opaco = bloqueado por prerrequisitos.</p>
+
+</section>
+
+<section id="vista-material" style="display:none">
+  <div class="aviso" id="mat-aviso" style="display:none"></div>
+  <div class="mat-bar">
+    <select id="f-ramo" aria-label="Filtrar por ramo"></select>
+    <select id="f-tipo" aria-label="Filtrar por tipo"></select>
+    <input type="text" id="f-q" placeholder="Buscar por título o autor...">
+    <button class="btn-subir" id="btn-abrir-form" onclick="abrirForm()">+ Subir material</button>
+  </div>
+  <div class="mat-lista" id="mat-lista"></div>
+  <p class="reglas">
+    <b>Reglas:</b> sube solo material propio o que tengas permiso para compartir. No subas datos personales de otras personas, material pirateado ni contenido ofensivo.
+    Todo aporte se revisa antes de publicarse y puede ser retirado. Si ves algo que no debería estar aquí, usa el botón <b>Reportar</b><span id="contacto"></span>.
+    Esta es una iniciativa estudiantil no oficial.
+  </p>
+</section>
+
+<div class="modal-bg" id="modal-subir">
+  <div class="modal" role="dialog" aria-label="Subir material">
+    <div class="modal-head">
+      <h3>Subir material</h3>
+      <button class="close-btn" onclick="cerrarForm()">&#x2715; Cerrar</button>
+    </div>
+    <div class="modal-body">
+      <p class="mini">No necesitas cuenta. Tu aporte se publica cuando sea revisado.</p>
+      <label>Ramo <select id="u-ramo"></select></label>
+      <label>Tipo de material <select id="u-tipo"></select></label>
+      <label>Título <input type="text" id="u-titulo" maxlength="80" placeholder="Ej: Resumen de la unidad 2"></label>
+      <div class="fila">
+        <label>Año <select id="u-anio"></select></label>
+        <label>Semestre <select id="u-sem"><option value="">—</option><option value="1">1°</option><option value="2">2°</option></select></label>
+      </div>
+      <label>Tu nombre o apodo (opcional) <input type="text" id="u-autor" maxlength="40" placeholder="Anónimo"></label>
+      <label>Archivo <input type="file" id="u-file" accept=".pdf,.png,.jpg,.jpeg,.webp,.docx,.pptx,.xlsx"></label>
+      <p class="mini">PDF, imágenes, Word, PowerPoint o Excel · máximo 10 MB.</p>
+      <input type="text" id="u-web" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="chk-l"><input type="checkbox" id="u-ok"> Confirmo que el material es mío o tengo permiso para compartirlo, y que no contiene datos personales de otras personas (nombres, RUT, notas de terceros).</label>
+      <div class="msg" id="u-msg"></div>
+      <button class="btn-subir" id="u-enviar" onclick="enviarMaterial()">Enviar para revisión</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <b>v0.4.0 alpha</b> &middot; Noviembre 2026 &middot; Malla nueva vigente desde 2024.<br>
+  Novedades: sección de material de estudio compartido (con revisión previa), diseño inspirado en la malla pública, ámbitos por color, Licenciatura y Título Profesional en barras laterales, semestres completos, estado "Cursando" y progreso guardado en tu navegador.<br>
+  Proyecto no oficial basado en la malla de Ingeniería Comercial UNAB. Verifica siempre con tu malla y tu coordinación académica.
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+const LABEL={eco:'Análisis Económico',adm:'Administración',emp:'Emprendimiento, Innovación, Tecnología y Sostenibilidad',gen:'Formación General e Inglés',int:'Asignatura Integradora',esp:'Curso de Especialización'};
+const COLOR={eco:'#ef72a8',adm:'#bfcb7c',emp:'#9c9da0',gen:'#faef5a',int:'#8782bf',esp:'#b7cae8'};
+const ROM=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+
+const data=[
+  // SEMESTRE 1 — sin prerrequisitos
+  {sem:1,fila:1,cod:'ICOM101',nom:'Fundamentos de economía',amb:'eco',desc:'Abordar los conceptos y nociones básicas de la Economía y el problema económico.',pre:[]},
+  {sem:1,fila:2,cod:'ICOM102',nom:'Juego de negocios',amb:'emp',desc:'Aplicar conceptos fundamentales de los negocios en un entorno simulado.',pre:[]},
+  {sem:1,fila:3,cod:'ICOM103',nom:'Gestión de organizaciones',amb:'adm',desc:'Abordar los conceptos básicos de la Administración, enmarcando los retos y situaciones que enfrentan las organizaciones.',pre:[]},
+  {sem:1,fila:4,cod:'FMMP010',nom:'Matemáticas I',amb:'gen',desc:'Álgebra elemental, lógica y conjuntos, geometría analítica, suma y progresiones, y técnicas de factorización.',pre:[]},
+  {sem:1,fila:5,cod:'CEGHC11',nom:'Habilidades comunicativas',amb:'gen',desc:'Fortalecer la habilidad de comprensión oral y escrita, el razonamiento lógico y la preparación para trabajos de investigación grupal.',pre:[]},
+  // SEMESTRE 2
+  {sem:2,fila:1,cod:'ICOM201',nom:'Microeconomía I',amb:'eco',desc:'Proveer los conceptos básicos de la Teoría de la Conducta del Consumidor y de la Teoría de la Firma, y relacionarlos con la demanda y oferta de mercado en competencia perfecta.',pre:['ICOM101','FMMP010']},
+  {sem:2,fila:2,cod:'ICOM202',nom:'Aplicaciones informáticas para los negocios',amb:'emp',desc:'Analizar la relevancia de las herramientas tecnológicas para mejorar la gestión de la organización.',pre:[]},
+  {sem:2,fila:3,cod:'ICOM203',nom:'Contabilidad',amb:'adm',desc:'Comprender los sistemas de información contable y su rol en el proceso de gestión empresarial.',pre:[]},
+  {sem:2,fila:4,cod:'FMMP110',nom:'Matemáticas II',amb:'gen',desc:'Cálculo en una variable, inecuaciones, funciones límites y derivadas, con aplicaciones en negocios y economía.',pre:['FMMP010']},
+  {sem:2,fila:5,cod:'ING125',nom:'Inglés I',amb:'gen',desc:'Comunicación efectiva en inglés oral y escrita en ámbitos de la vida diaria. Nivel A1 del Marco Común Europeo.',pre:[]},
+  // SEMESTRE 3
+  {sem:3,fila:1,cod:'ICOM301',nom:'Macroeconomía I',amb:'eco',desc:'Explicar el impacto de políticas fiscales y monetarias, aplicando el modelo IS-LM-DA para economías cerradas, en corto, mediano y largo plazo.',pre:['ICOM101','FMMP010']},
+  {sem:3,fila:2,cod:'ICOM302',nom:'Taller de emprendimiento y creatividad I',amb:'emp',desc:'Reconocer las características personales asociadas al emprendimiento y la innovación para crear redes y conformar equipos multidisciplinarios colaborativos.',pre:['ICOM202','ICOM102','ICOM103','CEGHC11']},
+  {sem:3,fila:3,cod:'ICOM303',nom:'Contabilidad gerencial',amb:'adm',desc:'Comprender principales elementos de la contabilidad gerencial, contabilidad de costos y análisis presupuestario.',pre:['ICOM203']},
+  {sem:3,fila:4,cod:'FMMP210',nom:'Matemáticas III',amb:'gen',desc:'Cálculo en varias variables, cálculo integral y programación lineal, con aplicaciones en negocios y economía.',pre:['FMMP110']},
+  {sem:3,fila:5,cod:'ING135',nom:'Inglés II',amb:'gen',desc:'Curso progresivo nivel A2. Comunicación efectiva en inglés oral y escrita en ámbitos de la vida diaria.',pre:['ING125']},
+  // SEMESTRE 4
+  {sem:4,fila:1,cod:'ICOM401',nom:'Macroeconomía II',amb:'eco',desc:'Explicar el impacto de políticas fiscales y monetarias, aplicando el modelo IS-LM-DA para economías abiertas, en corto, mediano y largo plazo.',pre:['ICOM301','FMMP110']},
+  {sem:4,fila:3,cod:'ICOM402',nom:'Dirección financiera',amb:'adm',desc:'Presentar los conceptos más relevantes asociados a las funciones y objetivos del administrador financiero en el corto plazo.',pre:['ICOM303']},
+  {sem:4,fila:4,cod:'FMSP310',nom:'Estadística I',amb:'gen',desc:'Conceptos básicos de Estadística Descriptiva y Probabilidad como pilares de la Inferencia Estadística.',pre:['FMMP210']},
+  {sem:4,fila:5,cod:'ING225',nom:'Inglés III',amb:'gen',desc:'Curso progresivo nivel B1. Comunicación efectiva y natural en inglés oral y escrita.',pre:['ING135']},
+  {sem:4,fila:6,cod:'ICOM403',nom:'Práctica I (Integrador I)',amb:'int',desc:'Aplicar los conocimientos adquiridos al 4to semestre y realizar un análisis del ambiente externo e interno de organizaciones públicas o privadas.',pre:['ICOM301','ICOM303','ICOM302']},
+  // SEMESTRE 5
+  {sem:5,fila:1,cod:'ICOM501',nom:'Microeconomía II',amb:'eco',desc:'Comprender las fallas de mercado que dificultan la competencia e identificar los mecanismos para abordarlas.',pre:['FMMP110','ICOM201']},
+  {sem:5,fila:2,cod:'ICOM502',nom:'Taller de emprendimiento y creatividad II',amb:'emp',desc:'Aplicar prototipos innovadores para validar propuestas de negocios.',pre:['ICOM302']},
+  {sem:5,fila:3,cod:'ICOM504',nom:'Dirección de marketing',amb:'adm',desc:'Conocer los elementos para crear y comunicar valor de marca, a partir de las necesidades y deseos de los consumidores.',pre:['ICOM302']},
+  {sem:5,fila:4,cod:'FMSP410',nom:'Estadística II',amb:'gen',desc:'Muestreo, modelos de regresión y correlación lineal simple.',pre:['FMSP310']},
+  {sem:5,fila:5,cod:'ING245',nom:'Business English',amb:'emp',desc:'Comunicación efectiva en inglés en ámbitos de la vida profesional y de negocios.',pre:['ING225']},
+  // SEMESTRE 6
+  {sem:6,fila:1,cod:'ICOM601',nom:'Econometría',amb:'eco',desc:'Aplicar modelos de regresión simple y múltiple para estimar parámetros de funciones de comportamiento en modelos económicos y financieros.',pre:['ICOM401','ICOM502','FMSP410']},
+  {sem:6,fila:2,cod:'ICOM603',nom:'Gestión de operaciones',amb:'adm',desc:'Dar a conocer el proceso de las operaciones y su interacción con las áreas de la empresa, utilizando herramientas analíticas para la toma de decisiones.',pre:['FMSP410','ICOM302']},
+  {sem:6,fila:3,cod:'ICOM604',nom:'Dirección de empresas',amb:'adm',desc:'Desarrollar la capacidad de observar necesidades, proponer ideas, evaluar soluciones e implementar un plan de negocios en una actividad real.',pre:['ICOM302']},
+  {sem:6,fila:4,cod:'ICOM602',nom:'Derecho y empresa',amb:'emp',desc:'Conceptos básicos sobre la legislación civil y mercantil que regula distintos ámbitos del país.',pre:['ICOM502']},
+  {sem:6,fila:5,cod:'ICOM605',nom:'Gestión de personas',amb:'adm',desc:'Funciones, objetivos y herramientas de la administración de equipos para lograr una relación laboral de calidad.',pre:['ICOM403','ICOM502']},
+  // SEMESTRE 7
+  {sem:7,fila:2,cod:'ICOM701',nom:'Transformación digital',amb:'emp',desc:'Reconocer el proceso mediante el cual una organización integra tecnología digital a las diferentes áreas, cambiando la forma en que ofrece valor a los clientes.',pre:['ICOM603','ICOM601']},
+  {sem:7,fila:3,cod:'ICOM703',nom:'Marketing para la toma de decisiones',amb:'adm',desc:'Elementos que permiten diseñar e implementar un plan de marketing estratégico en la organización.',pre:['ICOM504','FMSP410']},
+  {sem:7,fila:4,cod:'ICOM704',nom:'Finanzas corporativas',amb:'adm',desc:'Aplicar los fundamentos de las finanzas corporativas en la toma de decisiones de largo plazo, y analizar el rol del mercado de capitales.',pre:['FMSP410','ICOM402']},
+  {sem:7,fila:5,cod:'CEGPC13',nom:'Pensamiento crítico',amb:'gen',desc:'Estimular las habilidades relacionadas con el razonamiento, el uso de la lógica y la argumentación.',pre:[]},
+  {sem:7,fila:6,cod:'ICOM702',nom:'Taller de negocios (Integrador II)',amb:'int',desc:'Aplicar técnicas y conceptos de análisis empresarial para la toma de decisiones en la organización.',pre:['ICOM601','ICOM603','ICOM604','ICOM602','ICOM605']},
+  // SEMESTRE 8
+  {sem:8,fila:1,cod:'ICOM801',nom:'Ciencia de datos',amb:'emp',desc:'Analizar fuentes de datos utilizando técnicas de Ciencia de Datos para comprender patrones y realizar estimaciones que permitan tomar decisiones.',pre:['ICOM701']},
+  {sem:8,fila:2,cod:'ICOM802',nom:'Taller de emprendimiento y creatividad III',amb:'emp',desc:'Crear un diseño de emprendimiento sostenible y viable.',pre:['ICOM701','ICOM502']},
+  {sem:8,fila:3,cod:'ICOM803',nom:'Dirección estratégica',amb:'adm',desc:'Conceptos, modelos y herramientas para evaluar, diseñar y ejecutar la estrategia de una empresa.',pre:['ICOM703','ICOM704','ICOM605','ICOM604']},
+  {sem:8,fila:4,cod:'ICOM804',nom:'Negocios sostenibles',amb:'emp',desc:'Valorar la relevancia de incorporar en la gestión las preocupaciones sociales y medioambientales de los grupos de interés, en aras del Bien Común.',pre:['ING245','ICOM602','ICOM502']},
+  {sem:8,fila:5,cod:'ICOM805',nom:'Práctica II',amb:'adm',desc:'Aplicar los conocimientos adquiridos al 8vo semestre para evaluar e implementar planes de acción en las distintas áreas de la organización.',pre:['ICOM701','ICOM703','ICOM704','CEGPC13','ICOM702']},
+  // SEMESTRE 9
+  {sem:9,fila:1,cod:'ICOM901',nom:'Curso de especialización I',amb:'esp',desc:'Curso optativo que articula con Magíster en Análisis Económico, Administración o Emprendimiento, Innovación y Sostenibilidad.',pre:['ICOM801','ICOM802','ICOM803','ICOM804','ICOM805']},
+  {sem:9,fila:2,cod:'ICOM902',nom:'Curso de especialización II',amb:'esp',desc:'Curso optativo que permite adelantar asignaturas del Magíster.',pre:['ICOM801','ICOM802','ICOM803','ICOM804','ICOM805']},
+  {sem:9,fila:3,cod:'ICOM903',nom:'Curso de especialización III',amb:'esp',desc:'Curso optativo que permite adelantar asignaturas del Magíster.',pre:['ICOM801','ICOM802','ICOM803','ICOM804','ICOM805']},
+  {sem:9,fila:4,cod:'ICOM904',nom:'Control de gestión',amb:'adm',desc:'Principales aspectos de un plan de acción para dar seguimiento y control a la gestión de una organización.',pre:['ICOM803']},
+  {sem:9,fila:5,cod:'ICOM905',nom:'Inteligencia de negocios',amb:'emp',desc:'Elaborar una estrategia de negocios que permita tomar decisiones dentro de la organización, aplicando conceptos de Inteligencia de Negocios.',pre:['ICOM801']},
+  // SEMESTRE 10
+  {sem:10,fila:1,cod:'ICOM1001',nom:'Curso de especialización IV',amb:'esp',desc:'Curso optativo. Articula con Magíster en cualquiera de los 3 ámbitos.',pre:['ICOM801','ICOM802','ICOM803','ICOM804','ICOM805']},
+  {sem:10,fila:2,cod:'ICOM1002',nom:'Curso de especialización V',amb:'esp',desc:'Curso optativo. Permite adelantar asignaturas del Magíster.',pre:['ICOM801','ICOM802','ICOM803','ICOM804','ICOM805']},
+  {sem:10,fila:3,cod:'ICOM1003',nom:'Curso de especialización VI',amb:'esp',desc:'Curso optativo. Permite adelantar asignaturas del Magíster.',pre:['ICOM801','ICOM802','ICOM803','ICOM804','ICOM805']},
+  {sem:10,fila:4,cod:'ICOM1004',nom:'Curso de especialización VII',amb:'esp',desc:'Curso optativo. Permite adelantar asignaturas del Magíster.',pre:['ICOM904']},
+  {sem:10,fila:6,cod:'ICOM1005',nom:'Taller de titulación (Integrador III)',amb:'int',desc:'Diagnosticar un problema en una empresa real y proponer una solución con un plan de implementación y seguimiento.',pre:['ICOM901','ICOM902','ICOM903','ICOM904','ICOM905']},
+];
+
+const byCode={};
+data.forEach(d=>byCode[d.cod]=d);
+const postreqs={};
+data.forEach(d=>d.pre.forEach(p=>{if(!postreqs[p])postreqs[p]=[];postreqs[p].push(d.cod);}));
+
+/* ---------- Progreso guardado (aprobados y cursando) ---------- */
+const KEY='malla-ico-unab-v1';
+let storageOK=true;
+const aprobados=new Set();
+const cursando=new Set();
+try{
+  const raw=localStorage.getItem(KEY);
+  if(raw){
+    const obj=JSON.parse(raw);
+    const a=Array.isArray(obj)?obj:(obj.a||[]);
+    const c=Array.isArray(obj)?[]:(obj.c||[]);
+    a.forEach(x=>{if(byCode[x])aprobados.add(x);});
+    c.forEach(x=>{if(byCode[x]&&!aprobados.has(x))cursando.add(x);});
+  }
+}catch(e){storageOK=false;}
+function guardar(){
+  try{localStorage.setItem(KEY,JSON.stringify({a:[...aprobados],c:[...cursando]}));}catch(e){storageOK=false;}
+  document.getElementById('nota-storage').style.display=storageOK?'none':'inline';
+}
+
+/* ---------- Construcción de la malla (filas alineadas, con espacios vacíos) ---------- */
+const sems=[...new Set(data.map(d=>d.sem))].sort((a,b)=>a-b);
+const FILAS=6;
+const semBtns={};
+const cardEls={};
+const malla=document.getElementById('malla');
+
+function separador(id,texto){
+  const dash=document.createElement('div');dash.className='sep-dash';
+  const bar=document.createElement('div');bar.className='sep-bar';bar.id=id;
+  bar.innerHTML=`<span>${texto}</span>`;
+  malla.appendChild(dash);malla.appendChild(bar);
+}
+
+sems.forEach(s=>{
+  if(s===8) separador('bar-lic','LICENCIADO(A) EN CIENCIAS ECONÓMICAS Y ADMINISTRATIVAS');
+  const col=document.createElement('div');
+  col.className='sem';
+  col.innerHTML=`<div class="sem-head">SEMESTRE ${ROM[s-1]}</div>`+
+    `<div class="sem-acts"><button class="sb-ap" title="Marcar todo el semestre ${s} como aprobado"></button><button class="sb-cur" title="Marcar todo el semestre ${s} como cursando"></button></div>`+
+    `<div class="sem-body"></div>`;
+  col.querySelector('.sb-ap').onclick=()=>semAprobar(s);
+  col.querySelector('.sb-cur').onclick=()=>semCursar(s);
+  semBtns[s]={ap:col.querySelector('.sb-ap'),cur:col.querySelector('.sb-cur')};
+  const body=col.querySelector('.sem-body');
+  for(let r=1;r<=FILAS;r++){
+    const c=data.find(x=>x.sem===s&&x.fila===r);
+    const el=document.createElement('div');
+    if(!c){el.className='cell empty';body.appendChild(el);continue;}
+    el.className='cell';
+    el.dataset.id=c.cod;
+    el.dataset.nom=c.nom.toLowerCase();
+    el.innerHTML=
+      `<div class="txt">${c.nom}</div>`+
+      `<button class="chk" aria-label="Marcar ${c.nom} como aprobado" title="Aprobado">&#10003;</button>`+
+      `<button class="cur" aria-label="Marcar ${c.nom} como cursando" title="Cursando">&#9654;</button>`+
+      `<div class="bar b-${c.amb}"></div>`;
+    el.querySelector('.chk').onclick=e=>{e.stopPropagation();toggle(c.cod);};
+    el.querySelector('.cur').onclick=e=>{e.stopPropagation();toggleCur(c.cod);};
+    el.onclick=()=>{ if(selected===c.cod) cerrarPanel(); else abrirPanel(c); };
+    body.appendChild(el);
+    cardEls[c.cod]=el;
+  }
+  malla.appendChild(col);
+});
+separador('bar-tit','TÍTULO PROFESIONAL / MAGÍSTER INGENIERO (A) COMERCIAL');
+
+/* ---------- Estado de cada ramo ---------- */
+function estado(c){
+  if(aprobados.has(c.cod)) return 'aprobado';
+  if(cursando.has(c.cod)) return 'cursando';
+  return c.pre.every(p=>aprobados.has(p)) ? 'disponible' : 'bloqueado';
+}
+
+function actualizar(){
+  let nAprob=0,nDisp=0,nCur=0,nLic=0,aLic=0;
+  data.forEach(c=>{
+    const e=estado(c);
+    const el=cardEls[c.cod];
+    el.classList.remove('aprobado','cursando','disponible','bloqueado');
+    el.classList.add(e);
+    el.querySelector('.chk').setAttribute('aria-pressed',e==='aprobado'?'true':'false');
+    el.querySelector('.cur').setAttribute('aria-pressed',e==='cursando'?'true':'false');
+    if(e==='aprobado')nAprob++;
+    if(e==='cursando')nCur++;
+    if(e==='disponible')nDisp++;
+    if(c.sem<=7){nLic++;if(e==='aprobado')aLic++;}
+  });
+
+  sems.forEach(s=>{
+    const cs=data.filter(c=>c.sem===s);
+    const todosAp=cs.every(c=>aprobados.has(c.cod));
+    const pend=cs.filter(c=>!aprobados.has(c.cod));
+    const todosCur=pend.length>0&&pend.every(c=>cursando.has(c.cod));
+    semBtns[s].ap.textContent=todosAp?'↺ Quitar':'✓ Aprobar';
+    semBtns[s].ap.classList.toggle('ap-on',todosAp);
+    semBtns[s].cur.textContent=todosCur?'↺ Quitar':'▶ Cursando';
+    semBtns[s].cur.classList.toggle('cur-on',todosCur);
+  });
+
+  const pct=Math.round(nAprob/data.length*100);
+  document.getElementById('bar-fill').style.width=pct+'%';
+  document.getElementById('stat-main').textContent=`${nAprob} de ${data.length} ramos aprobados (${pct}%)`;
+  document.getElementById('stat-disp').textContent=nAprob===data.length?'':`${nCur} cursando · ${nDisp} disponibles para tomar`;
+  const semAct=sems.find(s=>data.some(c=>c.sem===s&&!aprobados.has(c.cod)));
+  const licOk=aLic===nLic, titOk=nAprob===data.length;
+  document.getElementById('stat-sub').textContent=
+    `Licenciatura: ${aLic}/${nLic}${licOk?' ✓':''} · Título profesional: ${nAprob}/${data.length}${titOk?' ✓':''} · `+
+    (semAct?`Vas en el semestre ${semAct}`:'¡Malla completa!');
+
+  /* barras laterales: Licenciatura (sem. 7) y Título Profesional (sem. 10) */
+  const bl=document.getElementById('bar-lic'), bt=document.getElementById('bar-tit');
+  bl.classList.toggle('logrado',licOk);
+  bt.classList.toggle('logrado',titOk);
+  bl.querySelector('span').textContent=(licOk?'✓ ':'')+'LICENCIADO(A) EN CIENCIAS ECONÓMICAS Y ADMINISTRATIVAS';
+  bt.querySelector('span').textContent=(titOk?'✓ ':'')+'TÍTULO PROFESIONAL / MAGÍSTER INGENIERO (A) COMERCIAL';
+  bl.title=`Licenciatura: ${aLic}/${nLic} ramos aprobados`;
+  bt.title=`Título profesional: ${nAprob}/${data.length} ramos aprobados`;
+
+  if(selected) abrirPanel(byCode[selected]);
+}
+
+/* ---------- Acciones ---------- */
+function toggle(cod){
+  if(aprobados.has(cod)) aprobados.delete(cod);
+  else {aprobados.add(cod);cursando.delete(cod);}
+  guardar();actualizar();
+}
+function toggleCur(cod){
+  if(cursando.has(cod)) cursando.delete(cod);
+  else {cursando.add(cod);aprobados.delete(cod);}
+  guardar();actualizar();
+}
+function toggleSel(){ if(selected) toggle(selected); }
+function toggleCurSel(){ if(selected) toggleCur(selected); }
+
+function semAprobar(s){
+  const cs=data.filter(c=>c.sem===s);
+  if(cs.every(c=>aprobados.has(c.cod))) cs.forEach(c=>aprobados.delete(c.cod));
+  else cs.forEach(c=>{aprobados.add(c.cod);cursando.delete(c.cod);});
+  guardar();actualizar();
+}
+function semCursar(s){
+  const pend=data.filter(c=>c.sem===s&&!aprobados.has(c.cod));
+  if(!pend.length) return;
+  if(pend.every(c=>cursando.has(c.cod))) pend.forEach(c=>cursando.delete(c.cod));
+  else pend.forEach(c=>cursando.add(c.cod));
+  guardar();actualizar();
+}
+function mensajeReset(t){
+  const m=document.getElementById('reset-msg');
+  m.textContent=t;
+  setTimeout(()=>{if(m.textContent===t)m.textContent='';},2500);
+}
+function reiniciar(){
+  if(!aprobados.size&&!cursando.size){mensajeReset('No hay progreso que borrar.');return;}
+  document.getElementById('btn-reset').style.display='none';
+  document.getElementById('reset-confirm').style.display='inline-flex';
+}
+function cancelarReset(){
+  document.getElementById('reset-confirm').style.display='none';
+  document.getElementById('btn-reset').style.display='';
+}
+function confirmarReset(){
+  aprobados.clear();cursando.clear();
+  guardar();actualizar();
+  cancelarReset();
+  mensajeReset('Progreso borrado.');
+}
+function toggleDisp(){
+  const on=malla.classList.toggle('solo-disp');
+  document.getElementById('btn-disp').classList.toggle('on',on);
+}
+
+/* ---------- Panel de detalle ---------- */
+let selected=null;
+function chip(p,tipo){
+  const r=byCode[p];
+  return `<span class="chip ${tipo}" style="border-bottom-color:${COLOR[r.amb]}" onclick="abrirPanel(byCode['${p}'])">${tipo==='pre'&&aprobados.has(p)?'✓ ':''}${r.nom}</span>`;
+}
+function abrirPanel(c){
+  selected=c.cod;
+  const e=estado(c);
+  const panel=document.getElementById('panel');
+  panel.style.borderTopColor=COLOR[c.amb];
+  document.getElementById('p-nom').textContent=c.nom;
+  document.getElementById('p-desc').textContent=c.desc;
+  document.getElementById('p-meta').innerHTML=
+    `<span class="badge" style="background:${COLOR[c.amb]};color:#1a1a1a">${LABEL[c.amb]}</span>`+
+    `<span class="badge">${c.cod}</span><span class="badge">Semestre ${ROM[c.sem-1]}</span>`;
+
+  const est=document.getElementById('p-estado');
+  est.className='estado '+e;
+  if(e==='aprobado') est.textContent='✓ Aprobado';
+  else if(e==='cursando') est.textContent='▶ Cursando actualmente';
+  else if(e==='disponible') est.textContent='Disponible: ya cumples sus prerrequisitos';
+  else est.textContent='Bloqueado — faltan: '+c.pre.filter(p=>!aprobados.has(p)).map(p=>byCode[p].nom).join(', ');
+
+  const bAp=document.getElementById('p-btn-ap'), bCur=document.getElementById('p-btn-cur');
+  bAp.textContent=e==='aprobado'?'Quitar aprobado':'Marcar como aprobado';
+  bAp.className='pbtn pbtn-ap'+(e==='aprobado'?' quitar':'');
+  bCur.textContent=e==='cursando'?'Quitar cursando':'Marcar como cursando';
+  bCur.className='pbtn pbtn-cur'+(e==='cursando'?' quitar':'');
+  const nMat=materiales.filter(m=>m.ramo_cod===c.cod).length;
+  document.getElementById('p-btn-mat').textContent='📎 Material de estudio'+(sb?(nMat?' ('+nMat+')':' — sé el primero en aportar'):'');
+
+  const posts=postreqs[c.cod]||[];
+  document.getElementById('p-prereqs').innerHTML= c.pre.length
+    ? `<h4>Prerrequisitos</h4><div class="prereq-list">${c.pre.map(p=>chip(p,'pre')).join('')}</div>`
+    : `<h4>Prerrequisitos</h4><p class="none-txt">Sin prerrequisitos.</p>`;
+  document.getElementById('p-postreqs').innerHTML= posts.length
+    ? `<h4>Requerido por</h4><div class="prereq-list">${posts.map(p=>chip(p,'post')).join('')}</div>`
+    : `<h4>Requerido por</h4><p class="none-txt">Ningún ramo lo requiere como prerrequisito.</p>`;
+  panel.classList.add('show');
+  document.body.style.paddingBottom=(panel.offsetHeight+24)+'px';
+
+  data.forEach(x=>{
+    const el=cardEls[x.cod];
+    el.classList.remove('hi','prereq-hi','postreq-hi','dim');
+    if(x.cod===c.cod) el.classList.add('hi');
+    else if(c.pre.includes(x.cod)) el.classList.add('prereq-hi');
+    else if(posts.includes(x.cod)) el.classList.add('postreq-hi');
+    else el.classList.add('dim');
+  });
+}
+function cerrarPanel(){
+  selected=null;
+  document.getElementById('panel').classList.remove('show');
+  document.body.style.paddingBottom='';
+  data.forEach(x=>cardEls[x.cod].classList.remove('hi','prereq-hi','postreq-hi','dim'));
+}
+
+/* ---------- Búsqueda ---------- */
+function filtrar(q){
+  if(selected) cerrarPanel();
+  if(!q.trim()){data.forEach(x=>cardEls[x.cod].classList.remove('dim','hi'));return;}
+  data.forEach(x=>{
+    const el=cardEls[x.cod];
+    const match=el.dataset.nom.includes(q.toLowerCase())||x.cod.toLowerCase().includes(q.toLowerCase());
+    el.classList.toggle('dim',!match);
+    el.classList.toggle('hi',match);
+  });
+}
+function limpiar(){
+  document.getElementById('buscar').value='';
+  filtrar('');
+  cerrarPanel();
+}
+
+/* ================= MATERIAL DE ESTUDIO (Supabase) ================= */
+const TIPOS={apuntes:'Apuntes',prueba:'Prueba / control',guia:'Guía de ejercicios',resumen:'Resumen',otro:'Otro'};
+const MOTIVOS=['Contiene datos personales','Material con derechos de autor','Contenido inapropiado','Archivo dañado o equivocado','Otro'];
+const MAX_BYTES=10*1024*1024;
+const MIME_EXT={pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',
+  docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'};
+const $=id=>document.getElementById(id);
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function fmtTam(b){return b>=1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';}
+function uuid(){
+  if(window.crypto&&crypto.randomUUID) return crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return (c==='x'?r:(r&3|8)).toString(16);});
+}
+
+let sb=null;
+try{
+  if(typeof CONFIG!=='undefined'&&CONFIG.SUPABASE_URL&&CONFIG.SUPABASE_ANON_KEY&&window.supabase){
+    sb=window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY);
+  }
+}catch(e){sb=null;}
+let materiales=[];
+let materialCargado=false;
+
+function opcionesRamos(placeholder){
+  let h=`<option value="">${placeholder}</option>`;
+  sems.forEach(s=>{
+    h+=`<optgroup label="Semestre ${ROM[s-1]}">`+data.filter(c=>c.sem===s).map(c=>`<option value="${c.cod}">${esc(c.nom)}</option>`).join('')+'</optgroup>';
+  });
+  return h;
+}
+function opcionesTipos(placeholder){
+  return `<option value="">${placeholder}</option>`+Object.keys(TIPOS).map(k=>`<option value="${k}">${TIPOS[k]}</option>`).join('');
+}
+
+function iniciarMaterial(){
+  $('f-ramo').innerHTML=opcionesRamos('Todos los ramos');
+  $('u-ramo').innerHTML=opcionesRamos('Elige un ramo…');
+  $('f-tipo').innerHTML=opcionesTipos('Todos los tipos');
+  $('u-tipo').innerHTML=opcionesTipos('Elige un tipo…');
+  const y=new Date().getFullYear();
+  let ys='<option value="">Año…</option>';
+  for(let a=y;a>=2018;a--) ys+=`<option value="${a}">${a}</option>`;
+  $('u-anio').innerHTML=ys;
+  $('f-ramo').onchange=renderLista;$('f-tipo').onchange=renderLista;$('f-q').oninput=renderLista;
+  if(typeof CONFIG!=='undefined'&&CONFIG.CONTACTO) $('contacto').textContent=' o escribe a '+CONFIG.CONTACTO;
+  if(!sb){
+    $('mat-aviso').style.display='block';
+    $('mat-aviso').textContent='La sección de material aún no está conectada a la base de datos. Completa config.js siguiendo la guía para activarla.';
+    $('btn-abrir-form').disabled=true;
+  } else cargarMateriales();
+}
+
+async function cargarMateriales(){
+  if(!sb) return;
+  $('mat-lista').innerHTML='<p class="none-txt">Cargando material…</p>';
+  try{
+    const res=await sb.from('materiales')
+      .select('id,ramo_cod,tipo,titulo,anio,semestre,autor,archivo_path,archivo_nombre,tamano,creado')
+      .eq('estado','aprobado').order('creado',{ascending:false}).limit(1000);
+    if(res.error) throw res.error;
+    materiales=res.data||[];materialCargado=true;
+    actualizarInsignias();renderLista();
+  }catch(e){
+    $('mat-lista').innerHTML='<p class="none-txt">No se pudo cargar el material. Intenta de nuevo más tarde.</p>';
+  }
+}
+
+function actualizarInsignias(){
+  const cuenta={};
+  materiales.forEach(m=>{cuenta[m.ramo_cod]=(cuenta[m.ramo_cod]||0)+1;});
+  data.forEach(c=>{
+    const el=cardEls[c.cod];let b=el.querySelector('.matn');
+    const n=cuenta[c.cod]||0;
+    if(!n){if(b)b.remove();return;}
+    if(!b){b=document.createElement('span');b.className='matn';el.appendChild(b);}
+    b.textContent='📎 '+n;
+  });
+  if(selected) abrirPanel(byCode[selected]);
+}
+
+function urlPublica(path){return sb.storage.from('publicos').getPublicUrl(path).data.publicUrl;}
+
+function renderLista(){
+  const cont=$('mat-lista');
+  if(!sb){cont.innerHTML='';return;}
+  if(!materialCargado) return;
+  const r=$('f-ramo').value,t=$('f-tipo').value,q=$('f-q').value.trim().toLowerCase();
+  const items=materiales.filter(m=>(!r||m.ramo_cod===r)&&(!t||m.tipo===t)&&(!q||((m.titulo||'')+' '+(m.autor||'')).toLowerCase().includes(q)));
+  if(!items.length){
+    cont.innerHTML=`<p class="none-txt">Aún no hay material${r||t||q?' con estos filtros':''}. ¡Aporta el primero!</p>`;
+    return;
+  }
+  cont.innerHTML=items.map(m=>{
+    const c=byCode[m.ramo_cod];
+    const color=c?COLOR[c.amb]:'#999';
+    const periodo=m.anio?(m.anio+(m.semestre?'-'+m.semestre:'')):'';
+    return `<div class="mat-item" style="border-left-color:${color}">
+      <div class="mat-main">
+        <div class="mat-titulo">${esc(m.titulo)}</div>
+        <div class="mat-meta"><span class="mat-tipo">${esc(TIPOS[m.tipo]||m.tipo)}</span>${esc(c?c.nom:m.ramo_cod)}${periodo?' · '+esc(periodo):''} · ${esc(m.autor||'Anónimo')} · ${esc(fmtTam(m.tamano||0))}</div>
+      </div>
+      <div class="mat-acc">
+        <a class="btn-desc" href="${esc(urlPublica(m.archivo_path))}" target="_blank" rel="noopener noreferrer">Ver / descargar</a>
+        <button class="btn-rep" data-accion="rep" data-id="${esc(m.id)}">Reportar</button>
+      </div>
+      <div class="mat-rep" id="rep-${esc(m.id)}" style="display:none">
+        <select id="rm-${esc(m.id)}">${MOTIVOS.map(x=>`<option>${esc(x)}</option>`).join('')}</select>
+        <button class="btn-rep" data-accion="rep-enviar" data-id="${esc(m.id)}">Enviar reporte</button>
+        <span id="rr-${esc(m.id)}"></span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+$('mat-lista').addEventListener('click',e=>{
+  const b=e.target.closest('[data-accion]');if(!b) return;
+  const id=b.dataset.id;
+  if(b.dataset.accion==='rep'){const f=$('rep-'+id);f.style.display=f.style.display==='none'?'flex':'none';}
+  if(b.dataset.accion==='rep-enviar') enviarReporte(id,b);
+});
+
+async function enviarReporte(id,btn){
+  const out=$('rr-'+id);
+  btn.disabled=true;
+  try{
+    const res=await sb.from('reportes').insert({material_id:id,motivo:$('rm-'+id).value});
+    out.textContent=res.error?'No se pudo enviar el reporte.':'Gracias, lo revisaremos.';
+  }catch(e){out.textContent='No se pudo enviar el reporte.';}
+  if(out.textContent.startsWith('No')) btn.disabled=false;
+}
+
+/* ---------- Pestañas ---------- */
+function verTab(t){
+  const mat=t==='material';
+  $('vista-malla').style.display=mat?'none':'';
+  $('vista-material').style.display=mat?'':'none';
+  $('tab-malla').classList.toggle('on',!mat);
+  $('tab-mat').classList.toggle('on',mat);
+  if(mat){cerrarPanel();if(sb&&!materialCargado)cargarMateriales();}
+}
+function verMaterialSel(){
+  const cod=selected;
+  verTab('material');
+  if(cod){$('f-ramo').value=cod;renderLista();}
+  window.scrollTo(0,0);
+}
+
+/* ---------- Formulario de subida ---------- */
+function abrirForm(){
+  if(!sb) return;
+  $('u-msg').textContent='';$('u-msg').className='msg';
+  if($('f-ramo').value) $('u-ramo').value=$('f-ramo').value;
+  $('modal-subir').classList.add('show');
+}
+function cerrarForm(){$('modal-subir').classList.remove('show');}
+function limpiarForm(){
+  ['u-ramo','u-tipo','u-anio','u-sem'].forEach(id=>$(id).value='');
+  ['u-titulo','u-autor','u-web'].forEach(id=>$(id).value='');
+  $('u-file').value='';$('u-ok').checked=false;
+}
+
+async function enviarMaterial(){
+  const msg=$('u-msg');
+  const set=(t,tipo)=>{msg.textContent=t;msg.className='msg '+(tipo||'');};
+  if(!sb) return set('La sección aún no está conectada.','err');
+  if($('u-web').value){set('¡Gracias! Tu aporte quedó en revisión.','ok');return;}
+  const ramo=$('u-ramo').value,tipo=$('u-tipo').value,titulo=$('u-titulo').value.trim();
+  const anio=$('u-anio').value,sem=$('u-sem').value,autor=$('u-autor').value.trim().slice(0,40);
+  const file=$('u-file').files&&$('u-file').files[0];
+  if(!ramo||!byCode[ramo]) return set('Elige el ramo.','err');
+  if(!tipo||!TIPOS[tipo]) return set('Elige el tipo de material.','err');
+  if(titulo.length<3||titulo.length>80) return set('El título debe tener entre 3 y 80 caracteres.','err');
+  if(!anio) return set('Elige el año.','err');
+  if(!file) return set('Selecciona un archivo.','err');
+  const ext=(file.name.split('.').pop()||'').toLowerCase();
+  if(!MIME_EXT[ext]) return set('Formato no permitido. Usa PDF, imagen, Word, PowerPoint o Excel.','err');
+  if(file.size<=0) return set('El archivo está vacío.','err');
+  if(file.size>MAX_BYTES) return set('El archivo pesa más de 10 MB.','err');
+  if(!$('u-ok').checked) return set('Debes confirmar la declaración.','err');
+  try{
+    const ult=+localStorage.getItem('mat-ultimo-envio')||0;
+    if(Date.now()-ult<20000) return set('Espera unos segundos antes de enviar otro archivo.','err');
+  }catch(e){}
+  const btn=$('u-enviar');
+  btn.disabled=true;set('Subiendo…','');
+  try{
+    const path=`${ramo}/${uuid()}.${ext}`;
+    const up=await sb.storage.from('pendientes').upload(path,file,{contentType:MIME_EXT[ext],upsert:false});
+    if(up.error){set('No se pudo subir el archivo. Puede que haya muchos envíos en revisión; intenta más tarde.','err');return;}
+    const ins=await sb.from('materiales').insert({
+      ramo_cod:ramo,tipo:tipo,titulo:titulo,anio:parseInt(anio,10),semestre:sem?parseInt(sem,10):null,
+      autor:autor||null,archivo_path:path,archivo_nombre:file.name.slice(0,120),tamano:file.size,mime:MIME_EXT[ext],estado:'pendiente'
+    });
+    if(ins.error){set('El archivo se subió pero no se pudo registrar. Avísanos para revisarlo.','err');return;}
+    try{localStorage.setItem('mat-ultimo-envio',String(Date.now()));}catch(e){}
+    limpiarForm();
+    set('¡Gracias! Tu aporte quedó en revisión y se publicará cuando sea aprobado.','ok');
+  }catch(e){
+    set('Error de conexión. Intenta de nuevo.','err');
+  }finally{btn.disabled=false;}
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')cerrarForm();});
+$('modal-subir').addEventListener('click',e=>{if(e.target===$('modal-subir'))cerrarForm();});
+
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&selected) cerrarPanel(); });
+document.addEventListener('click',e=>{
+  if(!selected) return;
+  const ruta=e.composedPath?e.composedPath():[];
+  const dentro=ruta.some(n=>n.classList&&(
+    (n.classList.contains('cell')&&!n.classList.contains('empty'))||
+    n.classList.contains('chip')||n.classList.contains('sem-acts')||
+    n.classList.contains('topbar')||n.id==='panel'));
+  if(!dentro) cerrarPanel();
+});
+
+guardar();
+actualizar();
+iniciarMaterial();
+</script>
+</body>
+</html>

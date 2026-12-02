@@ -130,7 +130,15 @@ footer{margin-top:18px;padding-top:10px;border-top:1px solid #ddd;font-size:11px
 
 /* ---------- Pestañas ---------- */
 .tabs{display:flex;border-bottom:2px solid var(--navy);margin-bottom:14px;flex-wrap:wrap}
-.sim-intro{font-size:12.5px;color:#444;margin-bottom:10px;line-height:1.45}
+.sim-guia{border:2px solid var(--navy);background:#eef4fb;padding:14px 16px;margin-bottom:14px}
+.sim-guia h2{font-family:Oswald,'Arial Narrow',Impact,sans-serif;font-size:22px;color:var(--navy);margin-bottom:2px}
+.sim-guia .sub{font-size:14px;color:#333;margin-bottom:8px}
+.sim-guia ol{margin:0 0 8px 22px;font-size:14.5px;line-height:1.55;color:#111}
+.sim-guia li{margin-bottom:5px}
+.sim-guia .ok{color:#0b6b4f;font-weight:700}.sim-guia .mal{color:#b03a1a;font-weight:700}.sim-guia .warn{color:#a35a00;font-weight:700}
+.sim-guia .nota{font-size:12px;color:#555;margin-top:6px}
+.sim-guia button{font-size:13px;font-weight:700;padding:7px 14px;border:1px solid var(--navy);background:var(--navy);color:#fff;cursor:pointer;margin-top:4px}
+.sim-guia button:hover{background:#13304f}
 .sim-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;font-size:12.5px}
 .sim-bar button{font-size:12px;padding:6px 12px;border:1px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
 .sim-bar button:hover{background:#eef2f7}
@@ -319,7 +327,21 @@ footer{margin-top:18px;padding-top:10px;border-top:1px solid #ddd;font-size:11px
 </div>
 
 <section id="vista-simulador" style="display:none">
-  <p class="sim-intro"><b>Arma tu próximo semestre.</b> Marca los ramos que piensas tomar y te aviso si te falta algún prerrequisito. Usa tu avance de la pestaña <b>Malla</b>: si aún no lo marcaste, hazlo primero para que el resultado sea correcto. Los ramos de la malla tienen 5 por semestre; esa es la carga de referencia (no uso créditos).</p>
+  <div class="sim-guia">
+    <h2>Simulador de semestre</h2>
+    <p class="sub">Arma tu próximo semestre y comprueba si cumples los prerrequisitos. Sigue estos pasos:</p>
+    <ol>
+      <li><b>Primero marca tu avance</b> en la pestaña <b>Malla</b>: los ramos que ya aprobaste (círculo ✓) y los que estás cursando (círculo ▶). Si no lo haces, el resultado no será correcto.</li>
+      <li><b>Vuelve aquí y elige los ramos</b> que quieres tomar el próximo semestre, marcando la casilla de cada uno.</li>
+      <li><b>Mira el aviso de cada ramo:</b>
+        <span class="ok">✔ verde</span> = puedes tomarlo ·
+        <span class="mal">✖ rojo</span> = te falta aprobar un prerrequisito ·
+        <span class="warn">⚠ naranjo</span> = su prerrequisito lo elegiste en este mismo semestre.</li>
+      <li><b>Revisa el resumen de arriba:</b> si tu plan es válido, tu carga y qué ramos nuevos se desbloquean.</li>
+    </ol>
+    <button onclick="verTab('malla')">Ir a marcar mi avance en la Malla</button>
+    <p class="nota">Consejo: pulsa <b>Sugerir un plan</b> y te propongo 5 ramos disponibles. La carga se mide en cantidad de ramos (cada semestre de la malla tiene 5), no en créditos.</p>
+  </div>
   <div class="sim-bar">
     <button onclick="simSugerir()">Sugerir un plan</button>
     <button onclick="simVaciar()">Vaciar plan</button>

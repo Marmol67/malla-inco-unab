@@ -98,7 +98,15 @@ async function escanear(id){
   const st=$('st-'+id); if(st){st.className='est analizando'; st.textContent=ESTADOS.analizando;}
   const r=await sb.functions.invoke('escanear',{body:{id}});
   let res=r.data;
-  if(r.error||!res||!res.escaneo){ res={escaneo:'error',detalle:'No se pudo ejecutar el análisis (¿está desplegada la función "escanear"?).'}; }
+  if(r.error||!res||!res.escaneo){
+    let det='';
+    try{
+      const c=r.error&&r.error.context;
+      if(c&&typeof c.text==='function'){ det=' [HTTP '+c.status+'] '+(await c.text()).slice(0,160); }
+      else if(r.error){ det=' ['+(r.error.name||'')+'] '+(r.error.message||''); }
+    }catch(e){}
+    res={escaneo:'error',detalle:('No se pudo ejecutar el análisis.'+det).slice(0,290)};
+  }
   m.escaneo=res.escaneo; m.escaneo_detalle=res.detalle||'';
   const st2=$('st-'+id); if(st2){st2.className='est '+m.escaneo; st2.textContent=ESTADOS[m.escaneo]||m.escaneo;}
   const sd=$('sd-'+id); if(sd) sd.textContent=m.escaneo_detalle;

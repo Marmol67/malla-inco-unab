@@ -29,3 +29,9 @@ create policy "admin actualiza" on public.materiales
   for update to authenticated
   using (public.es_admin())
   with check (public.es_admin() and (estado = 'pendiente' or escaneo = 'limpio'));
+
+-- 5) Permisos del rol interno que usa la función "escanear" (los proyectos nuevos no los dan solos)
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.materiales to service_role;
+grant select, insert, update, delete on public.reportes   to service_role;
+grant select on public.admins to service_role;

@@ -129,7 +129,28 @@ h1{font-family:Oswald,'Arial Narrow',Impact,sans-serif;font-weight:700;font-size
 footer{margin-top:18px;padding-top:10px;border-top:1px solid #ddd;font-size:11px;color:#777;line-height:1.7}
 
 /* ---------- Pestañas ---------- */
-.tabs{display:flex;border-bottom:2px solid var(--navy);margin-bottom:14px}
+.tabs{display:flex;border-bottom:2px solid var(--navy);margin-bottom:14px;flex-wrap:wrap}
+.sim-intro{font-size:12.5px;color:#444;margin-bottom:10px;line-height:1.45}
+.sim-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;font-size:12.5px}
+.sim-bar button{font-size:12px;padding:6px 12px;border:1px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
+.sim-bar button:hover{background:#eef2f7}
+.sim-bar label{display:flex;gap:5px;align-items:center;cursor:pointer}
+.sim-res{border:1px solid #cfd6df;border-left:6px solid var(--navy);background:#f7f9fb;padding:10px 12px;margin-bottom:12px;font-size:13px;line-height:1.5}
+.sim-res .big{font-size:15px;font-weight:700;color:var(--navy)}
+.sim-res .ok{color:#0b6b4f;font-weight:700}.sim-res .warn{color:#8a6200;font-weight:700}.sim-res .mal{color:#b03a1a;font-weight:700}
+.sim-res ul{margin:4px 0 0 18px}
+.sim-sem{font-size:11px;font-weight:700;letter-spacing:.4px;background:var(--navy);color:#fff;padding:4px 10px;margin-top:10px}
+.sim-row{display:flex;gap:8px;align-items:flex-start;padding:7px 10px;border:1px solid #e1e1e1;border-top:none;cursor:pointer;background:#fff}
+.sim-row:hover{background:#f4f7fa}
+.sim-row.sel{background:#eef7f2;border-left:4px solid #1d9e75}
+.sim-row.sel.bad{background:#fdf1ec;border-left:4px solid #b03a1a}
+.sim-row input{margin-top:3px}
+.sim-dot{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
+.sim-nom{font-size:13px;font-weight:700;color:var(--navy)}
+.sim-cod{font-size:11px;color:#777;margin-left:4px}
+.sim-st{font-size:11.5px;margin-top:2px}
+.sim-st.ok{color:#0b6b4f}.sim-st.mal{color:#b03a1a}.sim-st.warn{color:#8a6200}
+.sim-vacio{font-size:13px;color:#888;font-style:italic;padding:12px 0}
 .tab{font-size:14px;font-weight:700;padding:8px 18px;border:none;background:#fff;color:var(--navy);cursor:pointer}
 .tab.on{background:var(--navy);color:#fff}
 
@@ -181,11 +202,12 @@ footer{margin-top:18px;padding-top:10px;border-top:1px solid #ddd;font-size:11px
 <div class="pills">
   <span class="fac">Facultad de Economía y Negocios</span>
   <span class="pill pill-malla">Malla nueva · 2024 – actualidad</span>
-  <span class="pill pill-ver">v0.4.0 alpha</span>
+  <span class="pill pill-ver">v0.5.0 alpha</span>
 </div>
 
 <nav class="tabs">
   <button class="tab on" id="tab-malla" onclick="verTab('malla')">Malla</button>
+  <button class="tab" id="tab-sim" onclick="verTab('simulador')">Simulador de semestre</button>
   <button class="tab" id="tab-mat" onclick="verTab('material')">Material de estudio</button>
 </nav>
 
@@ -296,9 +318,21 @@ footer{margin-top:18px;padding-top:10px;border-top:1px solid #ddd;font-size:11px
   </div>
 </div>
 
+<section id="vista-simulador" style="display:none">
+  <p class="sim-intro"><b>Arma tu próximo semestre.</b> Marca los ramos que piensas tomar y te aviso si te falta algún prerrequisito. Usa tu avance de la pestaña <b>Malla</b>: si aún no lo marcaste, hazlo primero para que el resultado sea correcto. Los ramos de la malla tienen 5 por semestre; esa es la carga de referencia (no uso créditos).</p>
+  <div class="sim-bar">
+    <button onclick="simSugerir()">Sugerir un plan</button>
+    <button onclick="simVaciar()">Vaciar plan</button>
+    <label><input type="checkbox" id="sim-asumir" onchange="simCambiaAsumir()"> Asumir que apruebo lo que estoy cursando</label>
+    <label><input type="checkbox" id="sim-solo" onchange="simCambiaSolo()"> Mostrar solo los disponibles</label>
+  </div>
+  <div class="sim-res" id="sim-res"></div>
+  <div id="sim-lista"></div>
+</section>
+
 <footer>
-  <b>v0.4.0 alpha</b> &middot; Noviembre 2026 &middot; Malla nueva vigente desde 2024.<br>
-  Novedades: sección de material de estudio compartido (con revisión previa), diseño inspirado en la malla pública, ámbitos por color, Licenciatura y Título Profesional en barras laterales, semestres completos, estado "Cursando" y progreso guardado en tu navegador.<br>
+  <b>v0.5.0 alpha</b> &middot; Diciembre 2026 &middot; Malla nueva vigente desde 2024.<br>
+  Novedades: simulador de semestre (elige ramos y revisa prerrequisitos y carga), material de estudio con análisis antivirus, diseño inspirado en la malla pública, ámbitos por color, Licenciatura y Título Profesional en barras laterales, semestres completos, estado "Cursando" y progreso guardado en tu navegador.<br>
   <b>Proyecto estudiantil independiente, sin relación oficial con la Universidad Andrés Bello.</b> Está basado en la malla pública de Ingeniería Comercial UNAB; verifica siempre con tu malla y tu coordinación académica.<br>
   El material de estudio lo aportan estudiantes y no representa a la universidad ni a sus docentes. Si algo vulnera derechos de autor o datos personales, avísanos y lo retiramos.
 </footer>
@@ -768,13 +802,114 @@ async function enviarReporte(id,btn){
 
 /* ---------- Pestañas ---------- */
 function verTab(t){
-  const mat=t==='material';
-  $('vista-malla').style.display=mat?'none':'';
+  const mat=t==='material', sim=t==='simulador', mal=!mat&&!sim;
+  $('vista-malla').style.display=mal?'':'none';
   $('vista-material').style.display=mat?'':'none';
-  $('tab-malla').classList.toggle('on',!mat);
+  $('vista-simulador').style.display=sim?'':'none';
+  $('tab-malla').classList.toggle('on',mal);
   $('tab-mat').classList.toggle('on',mat);
-  if(mat){cerrarPanel();if(sb&&!materialCargado)cargarMateriales();}
+  $('tab-sim').classList.toggle('on',sim);
+  if(!mal) cerrarPanel();
+  if(mat&&sb&&!materialCargado) cargarMateriales();
+  if(sim) renderSim();
 }
+
+/* ---------- Simulador de semestre ---------- */
+const PLAN_KEY='malla-ico-unab-plan-v1';
+const plan=new Set();
+let simAsumir=true, simSolo=false;
+try{
+  const o=JSON.parse(localStorage.getItem(PLAN_KEY)||'{}');
+  (o.p||[]).forEach(x=>{if(byCode[x])plan.add(x);});
+  if(o.asumir===false) simAsumir=false;
+}catch(e){}
+function guardarPlan(){
+  try{localStorage.setItem(PLAN_KEY,JSON.stringify({p:[...plan],asumir:simAsumir}));}catch(e){}
+}
+function simCubierto(cod){ return aprobados.has(cod)||(simAsumir&&cursando.has(cod)); }
+function simFaltan(c){ return c.pre.filter(p=>!simCubierto(p)); }
+function simCandidatos(){
+  return data.filter(c=>!aprobados.has(c.cod)&&!cursando.has(c.cod))
+             .sort((a,b)=>a.sem-b.sem||a.fila-b.fila);
+}
+/* estado de un ramo dentro del plan: ok | mismo (prerrequisito en el mismo semestre) | falta */
+function simEstado(c){
+  const f=simFaltan(c);
+  if(!f.length) return {k:'ok',f:[]};
+  if(f.every(p=>plan.has(p))) return {k:'mismo',f};
+  return {k:'falta',f};
+}
+function simTogglePlan(cod){
+  if(plan.has(cod)) plan.delete(cod); else plan.add(cod);
+  guardarPlan(); renderSim();
+}
+function simVaciar(){ plan.clear(); guardarPlan(); renderSim(); }
+function simCambiaAsumir(){ simAsumir=$('sim-asumir').checked; guardarPlan(); renderSim(); }
+function simCambiaSolo(){ simSolo=$('sim-solo').checked; renderSim(); }
+function simSugerir(){
+  const disp=simCandidatos().filter(c=>!simFaltan(c).length);
+  disp.sort((a,b)=>a.sem-b.sem||((postreqs[b.cod]||[]).length-(postreqs[a.cod]||[]).length)||a.fila-b.fila);
+  plan.clear();
+  disp.slice(0,5).forEach(c=>plan.add(c.cod));
+  guardarPlan(); renderSim();
+}
+const SIM_AMB={eco:'Análisis Económico',adm:'Administración',emp:'Emprendimiento e Innovación',gen:'Formación General e Inglés',int:'Integrador',esp:'Especialización'};
+function renderSim(){
+  $('sim-asumir').checked=simAsumir; $('sim-solo').checked=simSolo;
+  const cands=simCandidatos();
+  const candSet=new Set(cands.map(c=>c.cod));
+  [...plan].forEach(x=>{ if(!candSet.has(x)) plan.delete(x); });   // ya aprobado o en curso
+
+  const sel=cands.filter(c=>plan.has(c.cod));
+  const est=Object.fromEntries(sel.map(c=>[c.cod,simEstado(c)]));
+  const buenos=sel.filter(c=>est[c.cod].k==='ok');
+  const mismo=sel.filter(c=>est[c.cod].k==='mismo');
+  const faltan=sel.filter(c=>est[c.cod].k==='falta');
+
+  /* Resumen */
+  let h='';
+  if(!sel.length){
+    h='<span class="big">Aún no eliges ramos.</span> Marca los que quieres tomar, o pulsa <b>Sugerir un plan</b> para partir con los ramos disponibles que más desbloquean.';
+  }else{
+    const n=sel.length, problemas=mismo.length+faltan.length;
+    h=`<span class="big">${n} ramo${n===1?'':'s'} elegido${n===1?'':'s'}</span> · `;
+    h+=problemas?`<span class="mal">${problemas} con prerrequisitos pendientes</span>`:'<span class="ok">Plan válido: cumples todos los prerrequisitos</span>';
+    const carga=n<5?`Carga de ${n}: menor que un semestre típico (5 ramos).`:n===5?'Carga de 5: la de un semestre típico de la malla.':n===6?'Carga de 6: más alta que un semestre típico (5 ramos).':`Carga de ${n}: muy por sobre un semestre típico (5 ramos).`;
+    h+=`<div>${esc(carga)}</div>`;
+    const cuenta={};
+    sel.forEach(c=>{cuenta[c.amb]=(cuenta[c.amb]||0)+1;});
+    h+='<div>'+Object.keys(cuenta).map(a=>`<span class="sim-dot b-${esc(a)}"></span>${esc(SIM_AMB[a]||a)}: ${cuenta[a]}`).join(' &nbsp; ')+'</div>';
+    if(mismo.length) h+='<div class="warn">⚠ '+mismo.map(c=>esc(c.nom)).join(', ')+': su prerrequisito está en este mismo semestre; primero debes aprobarlo.</div>';
+    /* Qué desbloquea (solo con los ramos válidos) */
+    const validos=new Set(buenos.map(c=>c.cod));
+    const desb=cands.filter(c=>!plan.has(c.cod)&&simFaltan(c).length&&simFaltan(c).every(p=>validos.has(p)));
+    if(desb.length) h+=`<div style="margin-top:4px"><b>Al aprobarlos desbloquearías:</b> ${desb.map(c=>esc(c.nom)).join(', ')}.</div>`;
+    if(!simAsumir&&cursando.size) h+='<div class="warn">Estás cursando ramos que no cuento como aprobados; por eso algunos pueden aparecer con prerrequisitos pendientes.</div>';
+  }
+  $('sim-res').innerHTML=h;
+
+  /* Lista por semestre */
+  let out='', lastSem=0, hay=false;
+  cands.forEach(c=>{
+    const e=simEstado(c);
+    if(simSolo&&e.k!=='ok'&&!plan.has(c.cod)) return;
+    hay=true;
+    if(c.sem!==lastSem){ out+=`<div class="sim-sem">SEMESTRE ${esc(c.sem)}</div>`; lastSem=c.sem; }
+    const marcado=plan.has(c.cod);
+    let st;
+    if(e.k==='ok') st='<span class="sim-st ok">✔ Disponible: cumples los prerrequisitos</span>';
+    else if(e.k==='mismo') st=`<span class="sim-st warn">⚠ Requiere ${e.f.map(p=>esc(byCode[p].nom)).join(', ')}, que elegiste en este mismo semestre</span>`;
+    else st=`<span class="sim-st mal">✖ Te falta aprobar: ${e.f.map(p=>esc(byCode[p].nom)).join(', ')}</span>`;
+    const malo=marcado&&e.k!=='ok';
+    out+=`<label class="sim-row${marcado?' sel':''}${malo?' bad':''}"><input type="checkbox" ${marcado?'checked':''} data-cod="${esc(c.cod)}">`+
+         `<span><span class="sim-nom"><span class="sim-dot b-${esc(c.amb)}"></span>${esc(c.nom)}</span><span class="sim-cod">${esc(c.cod)}</span><br>${st}</span></label>`;
+  });
+  $('sim-lista').innerHTML=hay?out:'<p class="sim-vacio">No hay ramos para mostrar. Si ya marcaste todo como aprobado, ¡terminaste la malla!</p>';
+}
+$('sim-lista').addEventListener('change',e=>{
+  const i=e.target.closest('input[data-cod]'); if(i) simTogglePlan(i.dataset.cod);
+});
+
 function verMaterialSel(){
   const cod=selected;
   verTab('material');

@@ -48,6 +48,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
   <div class="top"><span class="sub" id="quien"></span><span><button onclick="cargar()">Actualizar</button> <button onclick="salir()">Salir</button></span></div>
   <h2>Pendientes de revisión <span id="n-pend"></span></h2>
   <div id="pend"></div>
+  <h2>Feedback de usuarios <span id="n-fb"></span></h2>
+  <p class="sub" id="fb-resumen"></p>
+  <div id="fbs"></div>
   <h2>Reportes sobre material publicado <span id="n-rep"></span></h2>
   <div id="reps"></div>
 </div>
@@ -121,7 +124,22 @@ async function escanearPendientes(){
     }
   }finally{escaneando=false;}
 }
+const FBTIPOS={prerrequisito:'Dato de la malla',error:'Error en la página',idea:'Idea',otro:'Otro'};
+async function cargarFeedback(){
+  const f=await sb.from('feedback').select('*').order('creado',{ascending:false}).limit(200);
+  if(f.error){ $('fbs').innerHTML='<p class="vacio">Error al cargar feedback.</p>'; return; }
+  const nuevos=f.data.filter(x=>x.estado==='nuevo').length;
+  $('n-fb').textContent='('+nuevos+' nuevos de '+f.data.length+')';
+  const con=f.data.filter(x=>x.estrellas);
+  $('fb-resumen').textContent=con.length?('Nota promedio: '+(con.reduce((s,x)=>s+x.estrellas,0)/con.length).toFixed(1)+' / 5 ('+con.length+' valoraciones)'):'Aún no hay valoraciones.';
+  $('fbs').innerHTML=f.data.length?f.data.map(x=>`<div class="card" style="border-left-color:${x.estado==='nuevo'?'#e3a02a':'#bbb'}"><div class="main">
+    <div class="t">${esc(FBTIPOS[x.tipo]||x.tipo)}${x.estrellas?' · '+esc('★'.repeat(x.estrellas)+'☆'.repeat(5-x.estrellas)):''}${x.estado==='nuevo'?' · <span style="color:#a35a00">NUEVO</span>':''}</div>
+    <div class="m" style="white-space:pre-wrap;color:#222;font-size:13px">${esc(x.mensaje)}</div>
+    <div class="m">${esc(new Date(x.creado).toLocaleString('es-CL'))}${x.contacto?' · Contacto: '+esc(x.contacto):''}</div></div>
+    <div class="acc">${x.estado==='nuevo'?`<button data-a="fbleido" data-id="${esc(x.id)}">Marcar leído</button>`:''}<button class="no" data-a="fbborrar" data-id="${esc(x.id)}">Borrar</button></div></div>`).join(''):'<p class="vacio">No hay feedback todavía.</p>';
+}
 async function cargar(){
+  cargarFeedback();
   const p=await sb.from('materiales').select('*').eq('estado','pendiente').order('creado',{ascending:true});
   if(p.error){ msg('Error al cargar pendientes.','err'); return; }
   $('n-pend').textContent='('+p.data.length+')';
@@ -152,6 +170,11 @@ document.addEventListener('click',async e=>{
       if(s.error) throw s.error; window.open(s.data.signedUrl,'_blank','noopener'); b.disabled=false; return;
     }
     if(a==='escanear'){ await escanear(id); b.disabled=false; return; }
+    if(a==='fbleido'){ const r=await sb.from('feedback').update({estado:'leido'}).eq('id',id); if(r.error) throw r.error; }
+    if(a==='fbborrar'){
+      if(!window.confirm('¿Borrar este mensaje?')){b.disabled=false;return;}
+      const r=await sb.from('feedback').delete().eq('id',id); if(r.error) throw r.error;
+    }
     if(a==='aprobar'){
       const m=window._pend[id];
       if(m.escaneo!=='limpio'){ msg('Solo se puede aprobar material que salió limpio del análisis.','err'); b.disabled=false; return; }

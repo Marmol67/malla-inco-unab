@@ -130,6 +130,10 @@ footer{margin-top:18px;padding-top:10px;border-top:1px solid #ddd;font-size:11px
 
 /* ---------- Pestañas ---------- */
 .tabs{display:flex;border-bottom:2px solid var(--navy);margin-bottom:14px;flex-wrap:wrap}
+.fab-fb{position:fixed;left:14px;bottom:14px;z-index:40;background:var(--navy);color:#fff;border:none;padding:10px 16px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.3);border-radius:22px}
+.fab-fb:hover{background:#13304f}
+.modal-body textarea{font-size:13px;padding:6px 8px;border:1px solid #bbb;font-weight:400;font-family:inherit;resize:vertical;min-height:90px}
+.fb-cuenta{font-size:11px;color:#777;text-align:right;font-weight:400}
 .sim-guia{border:2px solid var(--navy);background:#eef4fb;padding:14px 16px;margin-bottom:14px}
 .sim-guia h2{font-family:Oswald,'Arial Narrow',Impact,sans-serif;font-size:22px;color:var(--navy);margin-bottom:2px}
 .sim-guia .sub{font-size:14px;color:#333;margin-bottom:8px}
@@ -351,6 +355,41 @@ footer{margin-top:18px;padding-top:10px;border-top:1px solid #ddd;font-size:11px
   <div class="sim-res" id="sim-res"></div>
   <div id="sim-lista"></div>
 </section>
+
+<button class="fab-fb" onclick="abrirFeedback()" aria-label="Enviar feedback">&#128172; Feedback</button>
+
+<div class="modal-bg" id="modal-fb">
+  <div class="modal" role="dialog" aria-label="Enviar feedback">
+    <div class="modal-head">
+      <h3>Tu opinión nos ayuda</h3>
+      <button class="close-btn" onclick="cerrarFeedback()">&#x2715; Cerrar</button>
+    </div>
+    <div class="modal-body">
+      <p class="mini">Cuéntanos qué mejorar o avísanos si algo está mal (por ejemplo, un prerrequisito). Es anónimo; no necesitas cuenta.</p>
+      <label>¿Qué quieres contarnos?
+        <select id="fb-tipo">
+          <option value="prerrequisito">Un prerrequisito o dato de la malla está mal</option>
+          <option value="error">Encontré un error en la página</option>
+          <option value="idea">Tengo una idea o sugerencia</option>
+          <option value="otro">Otro comentario</option>
+        </select>
+      </label>
+      <label>Tu mensaje
+        <textarea id="fb-msg" maxlength="500" placeholder="Escribe aquí. Si es un prerrequisito, indica qué ramo y qué dice la malla oficial." oninput="$('fb-cuenta').textContent=this.value.length+' / 500'"></textarea>
+        <span class="fb-cuenta" id="fb-cuenta">0 / 500</span>
+      </label>
+      <label>¿Qué nota le pones a la página? (opcional)
+        <select id="fb-est"><option value="">Sin nota</option><option value="5">5 · Excelente</option><option value="4">4 · Muy buena</option><option value="3">3 · Buena</option><option value="2">2 · Regular</option><option value="1">1 · Mala</option></select>
+      </label>
+      <label>Correo, solo si quieres que te respondamos (opcional)
+        <input type="text" id="fb-cont" maxlength="80" placeholder="correo@ejemplo.cl" autocomplete="off">
+      </label>
+      <input type="text" id="fb-web" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="msg" id="fb-estado"></div>
+      <button class="btn-subir" id="fb-enviar" onclick="enviarFeedback()">Enviar feedback</button>
+    </div>
+  </div>
+</div>
 
 <footer>
   <b>v0.5.0 alpha</b> &middot; Diciembre 2026 &middot; Malla nueva vigente desde 2024.<br>
@@ -821,6 +860,39 @@ async function enviarReporte(id,btn){
   }catch(e){out.textContent='No se pudo enviar el reporte.';}
   if(out.textContent.startsWith('No')) btn.disabled=false;
 }
+
+
+/* ---------- Feedback ---------- */
+function abrirFeedback(){ $('fb-estado').textContent=''; $('fb-estado').className='msg'; $('modal-fb').classList.add('show'); }
+function cerrarFeedback(){ $('modal-fb').classList.remove('show'); }
+async function enviarFeedback(){
+  const set=(t,c)=>{const m=$('fb-estado');m.textContent=t;m.className='msg '+(c||'');};
+  if($('fb-web').value) { set('¡Gracias por tu mensaje!','ok'); return; }          // campo trampa para bots
+  if(!sb) return set('El envío de feedback no está disponible ahora.','err');
+  const mensaje=$('fb-msg').value.trim();
+  if(mensaje.length<5) return set('Escribe un mensaje de al menos 5 caracteres.','err');
+  if(mensaje.length>500) return set('El mensaje no puede pasar de 500 caracteres.','err');
+  try{
+    const ult=+localStorage.getItem('fb-ultimo')||0;
+    if(Date.now()-ult<30000) return set('Espera unos segundos antes de enviar otro mensaje.','err');
+  }catch(e){}
+  const est=parseInt($('fb-est').value,10);
+  const btn=$('fb-enviar'); btn.disabled=true; set('Enviando…','');
+  try{
+    const r=await sb.from('feedback').insert({
+      tipo:$('fb-tipo').value, mensaje:mensaje,
+      estrellas:(est>=1&&est<=5)?est:null,
+      contacto:$('fb-cont').value.trim().slice(0,80)||null
+    });
+    if(r.error){ set('No se pudo enviar. Intenta de nuevo más tarde.','err'); btn.disabled=false; return; }
+    try{localStorage.setItem('fb-ultimo',String(Date.now()));}catch(e){}
+    $('fb-msg').value=''; $('fb-cont').value=''; $('fb-est').value=''; $('fb-cuenta').textContent='0 / 500';
+    set('¡Gracias! Recibimos tu mensaje.','ok');
+  }catch(e){ set('Error de conexión. Intenta de nuevo.','err'); }
+  btn.disabled=false;
+}
+$('modal-fb').addEventListener('click',e=>{if(e.target===$('modal-fb'))cerrarFeedback();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')cerrarFeedback();});
 
 /* ---------- Pestañas ---------- */
 function verTab(t){

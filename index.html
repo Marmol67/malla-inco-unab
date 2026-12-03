@@ -18,6 +18,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+<script>
+(function(){var t=null;try{t=localStorage.getItem('malla-tema');}catch(e){}
+if(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';
+if(t==='dark'){document.documentElement.setAttribute('data-tema','dark');}})();
+</script>
 <style>
 :root{
   --navy:#0a1d33;
@@ -216,6 +221,74 @@ footer{margin-top:18px;padding-top:10px;border-top:1px solid #ddd;font-size:11px
 .msg{font-size:12.5px;min-height:18px}
 .msg.err{color:#b03a1a}.msg.ok{color:#0b6b4f}
 .reglas{font-size:11.5px;color:#666;line-height:1.7;margin-top:16px;border-top:1px solid #ddd;padding-top:10px}
+
+/* ---------- Modo oscuro ---------- */
+#btn-tema{font-size:12px;padding:6px 12px;border:1px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
+html[data-tema=dark]{color-scheme:dark;--navy:#244a74;--ink:#a9cdf2}
+html[data-tema=dark] body{background:#0e1621;color:#e4e9ef}
+html[data-tema=dark] h1,html[data-tema=dark] .stats-main,html[data-tema=dark] .panel h3,html[data-tema=dark] .sim-guia h2,
+html[data-tema=dark] .sim-nom,html[data-tema=dark] .mat-titulo,html[data-tema=dark] .modal-head h3,html[data-tema=dark] .sim-res .big{color:var(--ink)}
+html[data-tema=dark] .rule{background:#e4e9ef}
+html[data-tema=dark] .uni,html[data-tema=dark] .fac,html[data-tema=dark] .stats-sub,html[data-tema=dark] #reset-msg,html[data-tema=dark] .hint,
+html[data-tema=dark] .estados,html[data-tema=dark] footer,html[data-tema=dark] .mat-meta,html[data-tema=dark] .mini,html[data-tema=dark] .reglas,
+html[data-tema=dark] .sim-cod,html[data-tema=dark] .fb-cuenta,html[data-tema=dark] .none-txt,html[data-tema=dark] .sim-vacio,
+html[data-tema=dark] .prereq-section h4,html[data-tema=dark] .sim-guia .nota{color:#9aa8b8}
+html[data-tema=dark] .notas,html[data-tema=dark] .reset-confirm,html[data-tema=dark] .sim-guia .sub,html[data-tema=dark] .sim-guia ol,
+html[data-tema=dark] .panel p,html[data-tema=dark] .modal-body label{color:#d5dce5}
+html[data-tema=dark] .pill-ver{background:#3a2e12;color:#f0c777;border-color:#7a5b1f}
+html[data-tema=dark] .pill-malla{background:#14304f;color:#a9cdf2;border-color:#2f5d8f}
+html[data-tema=dark] .stats,html[data-tema=dark] footer,html[data-tema=dark] .reglas,html[data-tema=dark] .mat-item,html[data-tema=dark] .sim-row{border-color:#2c3b4e}
+html[data-tema=dark] .bar-prog{background:#2a3748}
+html[data-tema=dark] .topbar input,html[data-tema=dark] .mat-bar select,html[data-tema=dark] .mat-bar input,html[data-tema=dark] .modal-body input[type=text],
+html[data-tema=dark] .modal-body select,html[data-tema=dark] .modal-body textarea,html[data-tema=dark] .mat-rep select{background:#162130;color:#e4e9ef;border-color:#3a4b60}
+html[data-tema=dark] .topbar button,html[data-tema=dark] .sim-bar button,html[data-tema=dark] #btn-tema,html[data-tema=dark] .pbtn-mat,
+html[data-tema=dark] .ios-hint button,html[data-tema=dark] .btn-rep,html[data-tema=dark] .close-btn,html[data-tema=dark] .tab{background:#162130;color:var(--ink);border-color:#3a5878}
+html[data-tema=dark] .btn-rep,html[data-tema=dark] .close-btn{color:#c4cdd8}
+html[data-tema=dark] .topbar button:hover,html[data-tema=dark] .sim-bar button:hover,html[data-tema=dark] #btn-tema:hover,html[data-tema=dark] .close-btn:hover{background:#1f2f43}
+html[data-tema=dark] .topbar button.on,html[data-tema=dark] .tab.on{background:#244a74;color:#fff}
+html[data-tema=dark] .topbar button.danger{background:#b03a1a;color:#fff}
+html[data-tema=dark] #btn-instalar{background:#244a74!important;color:#fff!important}
+html[data-tema=dark] .tabs{border-bottom-color:#244a74}
+html[data-tema=dark] .sem{border-color:#2c3b4e}
+html[data-tema=dark] .sem-acts button{background:#162130;border-color:#3a4b60;color:#b4c0cd}
+html[data-tema=dark] .sem-acts button:hover{background:#1f2f43;color:#fff}
+html[data-tema=dark] .sem-acts button.ap-on{background:#12382c;border-color:#1d9e75;color:#7fe0bd}
+html[data-tema=dark] .sem-acts button.cur-on{background:#3d2f10;border-color:#e3a02a;color:#f2c777}
+html[data-tema=dark] .cell{background:#142030}
+html[data-tema=dark] .cell .txt{color:#e4e9ef}
+html[data-tema=dark] .cell:not(.empty):hover{background:#1b2b40}
+html[data-tema=dark] .cell.aprobado{background:#12382c}
+html[data-tema=dark] .cell.cursando{background:#3d2f10}
+html[data-tema=dark] .cell.cursando::after{color:#f2c777}
+html[data-tema=dark] .cell.bloqueado .txt{opacity:.5}
+html[data-tema=dark] .chk,html[data-tema=dark] .cur{background:#142030;border-color:rgba(255,255,255,.35)}
+html[data-tema=dark] .cell.aprobado .chk{background:#1d9e75;border-color:#1d9e75}
+html[data-tema=dark] .cell.cursando .cur{background:#e3a02a;border-color:#e3a02a}
+html[data-tema=dark] .matn{color:#e4e9ef;background:rgba(14,22,33,.85)}
+html[data-tema=dark] .panel,html[data-tema=dark] .modal{background:#17212e;border-color:#2c3b4e}
+html[data-tema=dark] .panel{box-shadow:0 -4px 18px rgba(0,0,0,.6)}
+html[data-tema=dark] .badge{background:#2a3748;color:#e4e9ef}
+html[data-tema=dark] .estado.aprobado,html[data-tema=dark] [style*="color:#0b6b4f"],html[data-tema=dark] .sim-st.ok,html[data-tema=dark] .sim-res .ok,html[data-tema=dark] .sim-guia .ok,html[data-tema=dark] .msg.ok{color:#5fd6aa!important}
+html[data-tema=dark] .estado.cursando,html[data-tema=dark] [style*="color:#7a4b06"],html[data-tema=dark] .sim-st.warn,html[data-tema=dark] .sim-res .warn,html[data-tema=dark] .sim-guia .warn{color:#f2c777!important}
+html[data-tema=dark] .estado.disponible{color:#7ab6f0}
+html[data-tema=dark] .estado.bloqueado,html[data-tema=dark] .sim-st.mal,html[data-tema=dark] .sim-res .mal,html[data-tema=dark] .sim-guia .mal,html[data-tema=dark] .msg.err,html[data-tema=dark] #nota-storage{color:#ff8f72}
+html[data-tema=dark] .pbtn-ap.quitar{background:#162130;color:#5fd6aa}
+html[data-tema=dark] .pbtn-cur.quitar{background:#162130;color:#f2c777}
+html[data-tema=dark] .chip{background:#162130;color:#e4e9ef;border-color:#3a4b60}
+html[data-tema=dark] .chip:hover{background:#1f2f43}
+html[data-tema=dark] .lbox{color:#1a1a1a}
+html[data-tema=dark] .ios-hint,html[data-tema=dark] .sim-guia{background:#122136;border-color:#2f5d8f;border-left-color:#4a86c5}
+html[data-tema=dark] .sim-guia{border-color:#2f5d8f}
+html[data-tema=dark] .sim-res{background:#142030;border-color:#2c3b4e;border-left-color:#4a86c5}
+html[data-tema=dark] .sim-row{background:#142030}
+html[data-tema=dark] .sim-row:hover{background:#1b2b40}
+html[data-tema=dark] .sim-row.sel{background:#12382c}
+html[data-tema=dark] .sim-row.sel.bad{background:#3a1a14}
+html[data-tema=dark] .aviso{background:#33280f;border-color:#7a5b1f;color:#f0d9a6}
+html[data-tema=dark] .mat-tipo{background:#1f2f43;color:var(--ink)}
+html[data-tema=dark] .mat-rep{background:#1b2634}
+html[data-tema=dark] .modal-bg{background:rgba(0,0,0,.7)}
+html[data-tema=dark] .scroll{scrollbar-color:#3a4b60 #0e1621}
 </style>
 </head>
 <body>
@@ -253,6 +326,7 @@ footer{margin-top:18px;padding-top:10px;border-top:1px solid #ddd;font-size:11px
   <input type="text" id="buscar" placeholder="Buscar ramo o código..." oninput="filtrar(this.value)">
   <button onclick="limpiar()">Limpiar</button>
   <button id="btn-disp" onclick="toggleDisp()">Solo disponibles</button>
+  <button id="btn-tema" onclick="alternarTema()" aria-label="Cambiar entre modo claro y oscuro">&#127769; Modo oscuro</button>
   <button id="btn-instalar" onclick="instalarApp()">&#128241; Instalar como app</button>
   <button id="btn-reset" onclick="reiniciar()">Reiniciar progreso</button>
   <span class="reset-confirm" id="reset-confirm">¿Borrar todo tu progreso?
@@ -879,6 +953,19 @@ async function enviarReporte(id,btn){
 }
 
 
+
+/* ---------- Modo oscuro ---------- */
+function aplicarTema(oscuro){
+  document.documentElement.setAttribute('data-tema',oscuro?'dark':'light');
+  const b=document.getElementById('btn-tema'); if(b) b.innerHTML=oscuro?'&#9728;&#65039; Modo claro':'&#127769; Modo oscuro';
+  const m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute('content',oscuro?'#0e1621':'#0a1d33');
+}
+function alternarTema(){
+  const oscuro=document.documentElement.getAttribute('data-tema')!=='dark';
+  aplicarTema(oscuro);
+  try{localStorage.setItem('malla-tema',oscuro?'dark':'light');}catch(e){}
+}
+aplicarTema(document.documentElement.getAttribute('data-tema')==='dark');
 
 /* ---------- Instalar como app (celular o computador) ---------- */
 let eventoInstalar=null;

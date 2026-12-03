@@ -248,6 +248,7 @@ footer{margin-top:18px;padding-top:10px;border-top:1px solid #ddd;font-size:11px
 </div>
 
 <div class="ios-hint" id="ios-hint"><span>&#128241; <b>Para tenerla como app en tu iPhone o iPad:</b> toca el botón <b>Compartir</b> (el cuadrado con la flecha hacia arriba) y elige <b>Agregar a pantalla de inicio</b>.</span><button onclick="cerrarIosHint()">Cerrar</button></div>
+<div class="ios-hint" id="android-hint"><span>&#128241; <b>Para tenerla como app en tu Android:</b> abre el menú del navegador (los <b>tres puntos &#8942;</b> arriba a la derecha) y elige <b>Instalar app</b> o <b>Agregar a pantalla de inicio</b>. Si usas Chrome, tambi&eacute;n puede aparecer un bot&oacute;n &laquo;Instalar como app&raquo; aqu&iacute; arriba.</span><button onclick="cerrarAndroidHint()">Cerrar</button></div>
 <div class="topbar">
   <input type="text" id="buscar" placeholder="Buscar ramo o código..." oninput="filtrar(this.value)">
   <button onclick="limpiar()">Limpiar</button>
@@ -884,6 +885,7 @@ let eventoInstalar=null;
 window.addEventListener('beforeinstallprompt',e=>{
   e.preventDefault(); eventoInstalar=e;
   const b=document.getElementById('btn-instalar'); if(b) b.style.display='inline-block';
+  const h=document.getElementById('android-hint'); if(h) h.style.display='none';
 });
 window.addEventListener('appinstalled',()=>{
   eventoInstalar=null;
@@ -896,6 +898,10 @@ async function instalarApp(){
   eventoInstalar=null;
   document.getElementById('btn-instalar').style.display='none';
 }
+function cerrarAndroidHint(){
+  document.getElementById('android-hint').style.display='none';
+  try{localStorage.setItem('android-hint-cerrado','1');}catch(e){}
+}
 function cerrarIosHint(){
   document.getElementById('ios-hint').style.display='none';
   try{localStorage.setItem('ios-hint-cerrado','1');}catch(e){}
@@ -906,6 +912,12 @@ function cerrarIosHint(){
   const instalada=window.navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
   let cerrado=false; try{cerrado=localStorage.getItem('ios-hint-cerrado')==='1';}catch(e){}
   if(esIos&&!instalada&&!cerrado) document.getElementById('ios-hint').style.display='flex';
+  // Android: si el navegador no ofrece el botón de instalar por sí solo, mostramos los pasos manuales
+  const esAndroid=/Android/i.test(ua);
+  let cerradoA=false; try{cerradoA=localStorage.getItem('android-hint-cerrado')==='1';}catch(e){}
+  if(esAndroid&&!instalada&&!cerradoA){
+    setTimeout(()=>{ if(!eventoInstalar) document.getElementById('android-hint').style.display='flex'; },2500);
+  }
 })();
 if('serviceWorker' in navigator){
   window.addEventListener('load',()=>{ navigator.serviceWorker.register('/sw.js').catch(()=>{}); });

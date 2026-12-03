@@ -486,11 +486,30 @@ html[data-tema=dark] .scroll{scrollbar-color:#3a4b60 #0e1621}
   <b>v0.5.0 alpha</b> &middot; Diciembre 2026 &middot; Malla nueva vigente desde 2024.<br>
   Novedades: simulador de semestre (elige ramos y revisa prerrequisitos y carga), material de estudio con análisis antivirus, diseño inspirado en la malla pública, ámbitos por color, Licenciatura y Título Profesional en barras laterales, semestres completos, estado "Cursando" y progreso guardado en tu navegador.<br>
   <b>Proyecto estudiantil independiente, sin relación oficial con la Universidad Andrés Bello.</b> Está basado en la malla pública de Ingeniería Comercial UNAB; verifica siempre con tu malla y tu coordinación académica.<br>
-  El material de estudio lo aportan estudiantes y no representa a la universidad ni a sus docentes. Si algo vulnera derechos de autor o datos personales, avísanos y lo retiramos.
+  El material de estudio lo aportan estudiantes y no representa a la universidad ni a sus docentes. Si algo vulnera derechos de autor o datos personales, avísanos y lo retiramos.<br>
+  Medimos visitas de forma anónima y agregada (sin cookies ni datos personales) solo para saber cuánta gente usa la herramienta. Tu avance se guarda únicamente en tu navegador.
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
+<script>
+/* Estadísticas anónimas de visitas (Cloudflare Web Analytics: sin cookies ni datos personales).
+   Para que NO cuenten tus propias visitas, abre una vez la página con ?sinstats al final; con ?constats vuelve a contar. */
+(function(){
+  try{
+    var q=location.search;
+    if(q.indexOf('sinstats')>-1) localStorage.setItem('sin-stats','1');
+    if(q.indexOf('constats')>-1) localStorage.removeItem('sin-stats');
+    if(localStorage.getItem('sin-stats')==='1') return;
+  }catch(e){}
+  var t=(typeof CONFIG!=='undefined'&&CONFIG.CF_ANALYTICS_TOKEN)||'';
+  if(!t) return;
+  var s=document.createElement('script'); s.defer=true;
+  s.src='https://static.cloudflareinsights.com/beacon.min.js';
+  s.setAttribute('data-cf-beacon',JSON.stringify({token:t}));
+  document.head.appendChild(s);
+})();
+</script>
 <script>
 const LABEL={eco:'Análisis Económico',adm:'Administración',emp:'Emprendimiento, Innovación, Tecnología y Sostenibilidad',gen:'Formación General e Inglés',int:'Asignatura Integradora',esp:'Curso de Especialización'};
 const COLOR={eco:'#ef72a8',adm:'#bfcb7c',emp:'#9c9da0',gen:'#faef5a',int:'#8782bf',esp:'#b7cae8'};

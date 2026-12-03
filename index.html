@@ -4,6 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ingeniería Comercial — Malla interactiva UNAB</title>
+<meta name="description" content="Malla interactiva de Ingeniería Comercial (proyecto estudiantil no oficial): prerrequisitos, avance y simulador de semestre.">
+<meta name="theme-color" content="#0a1d33">
+<link rel="icon" type="image/svg+xml" href="/icons/favicon.svg">
+<link rel="icon" type="image/png" sizes="48x48" href="/icons/favicon-48.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Malla ICO">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&display=swap" rel="stylesheet">
@@ -130,6 +141,9 @@ footer{margin-top:18px;padding-top:10px;border-top:1px solid #ddd;font-size:11px
 
 /* ---------- Pestañas ---------- */
 .tabs{display:flex;border-bottom:2px solid var(--navy);margin-bottom:14px;flex-wrap:wrap}
+#btn-instalar{display:none;background:var(--navy)!important;color:#fff!important;font-weight:700}
+.ios-hint{display:none;align-items:flex-start;gap:10px;background:#eef4fb;border:1px solid #b9cbe0;border-left:5px solid var(--navy);padding:8px 12px;margin-bottom:10px;font-size:13px;line-height:1.4}
+.ios-hint button{margin-left:auto;font-size:12px;padding:3px 9px;border:1px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer;flex:none}
 .fab-fb{position:fixed;left:14px;bottom:14px;z-index:40;background:var(--navy);color:#fff;border:none;padding:10px 16px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.3);border-radius:22px}
 .fab-fb:hover{background:#13304f}
 .modal-body textarea{font-size:13px;padding:6px 8px;border:1px solid #bbb;font-weight:400;font-family:inherit;resize:vertical;min-height:90px}
@@ -233,10 +247,12 @@ footer{margin-top:18px;padding-top:10px;border-top:1px solid #ddd;font-size:11px
   <div class="stats-sub" id="stat-sub"></div>
 </div>
 
+<div class="ios-hint" id="ios-hint"><span>&#128241; <b>Para tenerla como app en tu iPhone o iPad:</b> toca el botón <b>Compartir</b> (el cuadrado con la flecha hacia arriba) y elige <b>Agregar a pantalla de inicio</b>.</span><button onclick="cerrarIosHint()">Cerrar</button></div>
 <div class="topbar">
   <input type="text" id="buscar" placeholder="Buscar ramo o código..." oninput="filtrar(this.value)">
   <button onclick="limpiar()">Limpiar</button>
   <button id="btn-disp" onclick="toggleDisp()">Solo disponibles</button>
+  <button id="btn-instalar" onclick="instalarApp()">&#128241; Instalar como app</button>
   <button id="btn-reset" onclick="reiniciar()">Reiniciar progreso</button>
   <span class="reset-confirm" id="reset-confirm">¿Borrar todo tu progreso?
     <button class="danger" onclick="confirmarReset()">Sí, borrar</button>
@@ -861,6 +877,39 @@ async function enviarReporte(id,btn){
   if(out.textContent.startsWith('No')) btn.disabled=false;
 }
 
+
+
+/* ---------- Instalar como app (celular o computador) ---------- */
+let eventoInstalar=null;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault(); eventoInstalar=e;
+  const b=document.getElementById('btn-instalar'); if(b) b.style.display='inline-block';
+});
+window.addEventListener('appinstalled',()=>{
+  eventoInstalar=null;
+  const b=document.getElementById('btn-instalar'); if(b) b.style.display='none';
+});
+async function instalarApp(){
+  if(!eventoInstalar) return;
+  eventoInstalar.prompt();
+  try{ await eventoInstalar.userChoice; }catch(e){}
+  eventoInstalar=null;
+  document.getElementById('btn-instalar').style.display='none';
+}
+function cerrarIosHint(){
+  document.getElementById('ios-hint').style.display='none';
+  try{localStorage.setItem('ios-hint-cerrado','1');}catch(e){}
+}
+(function(){
+  const ua=navigator.userAgent||'';
+  const esIos=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const instalada=window.navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+  let cerrado=false; try{cerrado=localStorage.getItem('ios-hint-cerrado')==='1';}catch(e){}
+  if(esIos&&!instalada&&!cerrado) document.getElementById('ios-hint').style.display='flex';
+})();
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{ navigator.serviceWorker.register('/sw.js').catch(()=>{}); });
+}
 
 /* ---------- Feedback ---------- */
 function abrirFeedback(){ $('fb-estado').textContent=''; $('fb-estado').className='msg'; $('modal-fb').classList.add('show'); }

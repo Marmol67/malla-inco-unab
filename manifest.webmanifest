@@ -1,0 +1,17 @@
+{
+  "name": "Malla Ingeniería Comercial UNAB",
+  "short_name": "Malla ICO",
+  "description": "Malla interactiva de Ingeniería Comercial (proyecto estudiantil no oficial): prerrequisitos, avance y simulador de semestre.",
+  "lang": "es",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#0a1d33",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

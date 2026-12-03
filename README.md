@@ -7,3 +7,6 @@
 ## Feedback
 - Botón "Feedback" en la página; los mensajes se guardan en la tabla `feedback` (`supabase/feedback.sql`).
 - Cualquiera puede enviar; solo la persona administradora los lee en `/admin.html`.
+
+## Instalar como app
+- `manifest.webmanifest`, `sw.js` e `icons/`: ícono de la pestaña, instalación en Android/PC y en iPhone, y funcionamiento sin conexión (la malla y el avance siguen disponibles).
